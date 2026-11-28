@@ -144,7 +144,7 @@ func _process(_delta: float) -> void:
 
 func _load_game_textures() -> void:
 	# Runtime builds download the original CC0 texture files and reduce them to
-	# mobile-friendly 512px diffuse maps before Godot imports them.
+	# mobile-friendly 1024px diffuse maps before Godot imports them.
 	ROAD_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/road_asphalt_better.jpg", "res://assets/textures/imported/road_asphalt.jpg")
 	if ROAD_TEXTURE == null:
 		ROAD_TEXTURE = load("res://assets/textures/asphalt.svg") as Texture2D
@@ -821,7 +821,7 @@ func _setup_game_overlays() -> void:
 	settings_title.add_theme_font_size_override("font_size", 20)
 	settings_box.add_child(settings_title)
 	var settings_hint := Label.new()
-	settings_hint.text = "Камера и формат изображения"
+	settings_hint.text = "Камера и формат кадра"
 	settings_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	settings_hint.add_theme_font_size_override("font_size", 13)
 	settings_box.add_child(settings_hint)
@@ -894,12 +894,13 @@ func _toggle_4_3_mode() -> void:
 	_screen_mode_4_3 = not _screen_mode_4_3
 	if player != null and player.camera != null:
 		player.camera.keep_aspect = Camera3D.KEEP_WIDTH if _screen_mode_4_3 else Camera3D.KEEP_HEIGHT
-		player.camera.fov = 78.0 if _screen_mode_4_3 else 70.0
+		player.camera.fov = 88.0 if _screen_mode_4_3 else 70.0
 	for child in settings_panel.get_children():
 		if child is VBoxContainer:
 			for item in child.get_children():
-				if item is Button and item.text.begins_with("Включить") or (item is Button and item.text.begins_with("Вернуть")):
-					item.text = "Вернуть обычный формат" if _screen_mode_4_3 else "Включить режим 4:3"
+				if item is Button:
+					if item.text.begins_with("Включить") or item.text.begins_with("Вернуть"):
+						item.text = "Вернуть обычный формат" if _screen_mode_4_3 else "Включить режим 4:3"
 
 func _append_chat_message(sender: String, message: String, tint: Color) -> void:
 	if chat_log == null:
