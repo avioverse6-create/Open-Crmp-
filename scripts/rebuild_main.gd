@@ -192,9 +192,10 @@ func _build_settlement() -> void:
 func _build_wasteland() -> void:
 	# A broad dusty belt breaks up the green ground and makes the road feel outside town.
 	for x in range(62, 642, 58):
-		for side in [-1.0, 1.0]:
-			var center_x := float(x) + sin(float(x) * 0.071 + side) * 9.0
-			var center_z := side * (22.0 + fposmod(float(x) * 0.17, 13.0))
+		for side_value in [-1.0, 1.0]:
+			var side: float = float(side_value)
+			var center_x: float = float(x) + sin(float(x) * 0.071 + side) * 9.0
+			var center_z: float = side * (22.0 + fposmod(float(x) * 0.17, 13.0))
 			var patch_size := Vector2(34.0 + fposmod(float(x) * 0.31, 18.0), 13.0 + fposmod(float(x) * 0.13, 8.0))
 			_add_decorative_plane("DustyWastelandPatch", Vector3(center_x, -0.205, center_z), patch_size, DIRT_TEXTURE, Color(0.92, 0.87, 0.75))
 			# Sparse scrub clusters are deliberately spaced to keep draw calls and overdraw low.
