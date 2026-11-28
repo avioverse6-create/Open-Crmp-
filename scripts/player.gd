@@ -98,11 +98,11 @@ func _create_selected_character() -> void:
 	call_deferred("_bind_character_animator", character)
 
 func _strip_empty_mesh_instances(root: Node) -> void:
-	for node in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh_node := node as MeshInstance3D
-		if mesh_node != null and mesh_node.mesh == null:
-			mesh_node.free()
-
+	for child in root.get_children():
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh == null:
+			child.free()
+		else:
+			_strip_empty_mesh_instances(child)
 func _bind_character_animator(character: Node3D) -> void:
 	if not is_instance_valid(character) or not character.is_inside_tree():
 		return
