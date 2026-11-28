@@ -658,8 +658,12 @@ func _build_roadside_service_stop() -> void:
 	# Small roadside shop volume and contrasting roof fascia.
 	_add_box_visual("ServiceShop", base + Vector3(7.0, 2.0, 8.0), Vector3(10.0, 4.0, 7.0), Color(0.62, 0.56, 0.43), false)
 	_add_box_visual("ServiceShopRoof", base + Vector3(7.0, 4.15, 8.0), Vector3(10.8, 0.38, 7.8), Color(0.22, 0.25, 0.24), false)
-	_add_box_visual("ServiceShopFront", base + Vector3(1.88, 2.0, 8.0), Vector3(0.12, 2.15, 4.6), Color(0.22, 0.31, 0.33), false)
+	_add_box_visual("ServiceShopFront", base + Vector3(1.88, 2.0, 8.0), Vector3(0.12, 2.15, 4.6), Color(0.13, 0.19, 0.20), false)
+	_add_box_visual("ServiceShopWindowLeft", base + Vector3(1.78, 2.1, 6.85), Vector3(0.08, 1.55, 1.45), Color(0.28, 0.39, 0.40), false)
+	_add_box_visual("ServiceShopWindowRight", base + Vector3(1.78, 2.1, 9.15), Vector3(0.08, 1.55, 1.45), Color(0.28, 0.39, 0.40), false)
+	_add_box_visual("ServiceShopDoor", base + Vector3(1.74, 1.75, 8.0), Vector3(0.10, 2.0, 0.78), Color(0.20, 0.24, 0.23), false)
 	_add_box_visual("ServiceShopSign", base + Vector3(1.78, 3.65, 8.0), Vector3(0.18, 0.65, 4.2), Color(0.70, 0.28, 0.16), false)
+	_add_box_visual("ServiceShopSignInset", base + Vector3(1.66, 3.65, 8.0), Vector3(0.06, 0.43, 3.75), Color(0.83, 0.77, 0.65), false)
 	# Broad canopy with four slim supports; no dynamic lights or physics bodies.
 	_add_box_visual("FuelCanopy", base + Vector3(-5.0, 4.3, -1.0), Vector3(15.0, 0.38, 11.0), Color(0.68, 0.65, 0.55), false)
 	_add_box_visual("FuelCanopyTrim", base + Vector3(-5.0, 4.05, -1.0), Vector3(15.2, 0.18, 0.34), Color(0.70, 0.25, 0.16), false)
@@ -672,6 +676,8 @@ func _build_roadside_service_stop() -> void:
 		_add_box_visual("FuelPumpBase", Vector3(pump_x, 0.82, base.z - 1.0), Vector3(1.0, 1.55, 0.78), Color(0.68, 0.25, 0.17), false)
 		_add_box_visual("FuelPumpDisplay", Vector3(pump_x, 1.45, base.z - 1.42), Vector3(0.62, 0.38, 0.08), Color(0.10, 0.13, 0.13), false)
 		_add_box_visual("FuelPumpTop", Vector3(pump_x, 1.78, base.z - 1.0), Vector3(0.76, 0.28, 0.62), Color(0.80, 0.78, 0.69), false)
+		_add_cylinder_between("FuelPumpHose", Vector3(pump_x + 0.36, 1.62, base.z - 1.0), Vector3(pump_x + 0.72, 0.92, base.z - 0.86), 0.045, Color(0.075, 0.08, 0.075))
+		_add_box_visual("FuelPumpNozzle", Vector3(pump_x + 0.75, 0.88, base.z - 0.84), Vector3(0.13, 0.28, 0.10), Color(0.12, 0.13, 0.12), false)
 	# Tall sign visible from the highway, built from a few inexpensive meshes.
 	_add_box_visual("ServiceSignPost", base + Vector3(-15.0, 3.2, 8.0), Vector3(0.28, 6.4, 0.28), Color(0.30, 0.29, 0.25), false)
 	_add_box_visual("ServiceSignBoard", base + Vector3(-15.0, 6.4, 8.0), Vector3(0.42, 3.0, 5.2), Color(0.66, 0.26, 0.15), false)
