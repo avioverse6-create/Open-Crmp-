@@ -199,7 +199,7 @@ func _setup_sky_and_sun() -> void:
 	add_child(sun)
 
 func _setup_ground_and_roads() -> void:
-	_add_static_plane("WorldGround", Vector3(180.0, -0.22, 0.0), Vector2(1000.0, 300.0), Color(1.0, 0.96, 0.88), DESERT_TEXTURE)
+	_add_static_plane("WorldGround", Vector3(180.0, -0.22, 0.0), Vector2(1000.0, 300.0), Color(0.78, 0.68, 0.50), DESERT_TEXTURE)
 	_add_static_plane("MainRoad", Vector3(180.0, -0.035, 0.0), Vector2(900.0, 10.0), Color.WHITE, ROAD_TEXTURE)
 	_add_static_plane("TownCrossRoad", Vector3(-4.0, -0.025, 0.0), Vector2(10.0, 82.0), Color.WHITE, ROAD_TEXTURE)
 	_add_static_plane("HomeDriveway", Vector3(-12.0, -0.015, -11.0), Vector2(18.0, 6.0), Color.WHITE, ROAD_TEXTURE)
@@ -280,21 +280,21 @@ func _build_wasteland() -> void:
 			var center_x: float = float(x) + sin(float(x) * 0.071 + side) * 9.0
 			var center_z: float = side * (22.0 + fposmod(float(x) * 0.17, 13.0))
 			var patch_size := Vector2(34.0 + fposmod(float(x) * 0.31, 18.0), 13.0 + fposmod(float(x) * 0.13, 8.0))
-			_add_decorative_plane("DustyWastelandPatch", Vector3(center_x, -0.205, center_z), patch_size, DESERT_TEXTURE, Color(1.0, 0.95, 0.84))
+			_add_decorative_plane("DustyWastelandPatch", Vector3(center_x, -0.205, center_z), patch_size, DESERT_TEXTURE, Color(0.76, 0.64, 0.45))
 			# Desert route stays mostly open: only occasional stone outcrops, no green lawn props.
 			if x % 174 == 62:
 				_add_rock_cluster(Vector3(center_x + 9.0, -0.04, center_z + side * 5.0), 0.72)
 	# Layered, smooth ridgelines create a long horizon rather than a flat green plane.
-	for i in range(11):
-		var x := 82.0 + float(i) * 51.0
-		var ridge_a := _make_hill(Vector3(x, -1.0, -82.0), Vector3(48.0, 23.0 + float(i % 3) * 7.0, 38.0), Color(0.43, 0.39, 0.29))
-		ridge_a.name = "DistantRidgeNorth"
-		var ridge_b := _make_hill(Vector3(x + 18.0, -1.0, 82.0), Vector3(56.0, 29.0 + float(i % 4) * 5.0, 42.0), Color(0.48, 0.42, 0.30))
-		ridge_b.name = "DistantRidgeSouth"
-	# A few very distant silhouettes close the horizon on both sides of the route.
-	for i in range(6):
-		_make_hill(Vector3(105.0 + i * 92.0, -5.0, -138.0), Vector3(72.0, 48.0, 45.0), Color(0.39, 0.38, 0.33))
-		_make_hill(Vector3(120.0 + i * 88.0, -5.0, 138.0), Vector3(76.0, 53.0, 48.0), Color(0.42, 0.39, 0.31))
+	# Separated ridges and mesas with gaps and different silhouettes.
+	for i in range(9):
+		var x := 92.0 + float(i) * 63.0
+		var north_size := Vector3(38.0 + float(i % 3) * 11.0, 24.0 + float(i % 4) * 8.0, 31.0 + float(i % 2) * 12.0)
+		var south_size := Vector3(44.0 + float(i % 4) * 9.0, 27.0 + float(i % 3) * 9.0, 35.0 + float(i % 2) * 13.0)
+		_make_hill(Vector3(x, -1.0, -88.0 - float(i % 3) * 7.0), north_size, Color(0.42, 0.35, 0.25))
+		_make_hill(Vector3(x + 24.0, -1.0, 88.0 + float(i % 4) * 6.0), south_size, Color(0.46, 0.38, 0.27))
+	for i in range(5):
+		_make_hill(Vector3(126.0 + i * 112.0, -4.0, -150.0), Vector3(58.0 + float(i % 2) * 20.0, 39.0 + float(i % 3) * 10.0, 37.0), Color(0.37, 0.34, 0.28))
+		_make_hill(Vector3(164.0 + i * 101.0, -4.0, 151.0), Vector3(66.0, 42.0 + float(i % 2) * 12.0, 42.0 + float(i % 3) * 9.0))
 	# A highway sign is a recognizable landmark at the transition out of town.
 	_spawn_optional_prop("res://assets/models/city/roads/sign-highway.glb", Vector3(61.0, 0.0, -8.0), 0.85)
 	_build_roadside_landmarks()
@@ -349,8 +349,9 @@ func _add_rock_cluster(center: Vector3, scale_factor: float) -> void:
 		var rock := MeshInstance3D.new()
 		rock.name = "WastelandRock"
 		var mesh := SphereMesh.new()
-		mesh.radial_segments = 24
-		mesh.rings = 16
+		mesh.radial_segments = 10
+		mesh.rings = 6
+		mesh.height = 1.55
 		rock.mesh = mesh
 		rock.scale = shapes[i] * scale_factor
 		rock.position = center + Vector3(float(i - 1) * 1.5, shapes[i].y * 0.34 * scale_factor, float((i % 2) * 1.4))
@@ -583,12 +584,15 @@ func _add_static_plane(label: String, at: Vector3, dimensions: Vector2, tint: Co
 	material.roughness = 1.0
 	mesh_instance.material_override = material
 	body.add_child(mesh_instance)
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(dimensions.x, 0.2, dimensions.y)
-	collision.shape = shape
-	collision.position.y = -0.1
-	body.add_child(collision)
+	# Only the base terrain is collidable. Road and sidewalk slabs must not
+	# stack thin box colliders over the ground and catch vehicle wheels.
+	if label == "WorldGround":
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(dimensions.x, 0.2, dimensions.y)
+		collision.shape = shape
+		collision.position.y = -0.1
+		body.add_child(collision)
 	add_child(body)
 
 func _add_box_visual(label: String, at: Vector3, dimensions: Vector3, tint: Color, solid: bool) -> void:
@@ -606,19 +610,36 @@ func _add_box_visual(label: String, at: Vector3, dimensions: Vector3, tint: Colo
 
 func _make_hill(at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
 	var hill := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radial_segments = 48
-	sphere.rings = 24
-	sphere.radius = 1.0
-	sphere.height = 2.0
-	hill.mesh = sphere
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const GRID_X := 22
+	const GRID_Z := 16
+	for z in range(GRID_Z + 1):
+		for x in range(GRID_X + 1):
+			var u := float(x) / float(GRID_X) * 2.0 - 1.0
+			var v := float(z) / float(GRID_Z) * 2.0 - 1.0
+			var radial := sqrt(u * u * 0.88 + v * v * 1.12)
+			var falloff := pow(maxf(0.0, 1.0 - radial), 0.72)
+			var ridges := 0.72 + 0.17 * sin(u * 7.2 + v * 3.1) + 0.11 * cos(v * 8.4 - u * 2.6)
+			var peak := maxf(0.0, 1.0 - absf(u * 0.62 + v * 0.38)) * 0.12
+			var height := maxf(0.0, falloff * (ridges + peak))
+			st.set_uv(Vector2((u + 1.0) * 1.8, (v + 1.0) * 1.8))
+			st.add_vertex(Vector3(u * dimensions.x, height * dimensions.y, v * dimensions.z))
+	for z in range(GRID_Z):
+		for x in range(GRID_X):
+			var a := z * (GRID_X + 1) + x
+			var b := a + 1
+			var c := a + GRID_X + 1
+			var d := c + 1
+			st.add_index(a); st.add_index(c); st.add_index(b)
+			st.add_index(b); st.add_index(c); st.add_index(d)
+	st.generate_normals()
+	hill.mesh = st.commit()
 	hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hill.position = at
-	hill.scale = dimensions
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	material.albedo_texture = DESERT_TEXTURE
-	material.uv1_scale = Vector3(3.0, 2.0, 1.0)
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.roughness = 1.0
 	hill.material_override = material
@@ -810,6 +831,7 @@ func _setup_game_overlays() -> void:
 	chat_button = _make_text_round_button(hud_root, "ЧАТ", Vector2(-132.0, 18.0), Vector2(58.0, 52.0), Control.PRESET_TOP_RIGHT)
 	chat_button.add_theme_font_size_override("font_size", 13)
 	chat_button.pressed.connect(_toggle_chat_panel)
+	chat_button.visible = false
 
 	settings_panel = _make_overlay_panel(hud_root, Vector2(320.0, 260.0))
 	var settings_box := VBoxContainer.new()
@@ -821,12 +843,12 @@ func _setup_game_overlays() -> void:
 	settings_title.add_theme_font_size_override("font_size", 20)
 	settings_box.add_child(settings_title)
 	var settings_hint := Label.new()
-	settings_hint.text = "Камера и формат кадра"
+	settings_hint.text = "Экран и формат изображения"
 	settings_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	settings_hint.add_theme_font_size_override("font_size", 13)
 	settings_box.add_child(settings_hint)
 	var aspect_button := Button.new()
-	aspect_button.text = "Включить режим 4:3"
+	aspect_button.text = "4:3 — растянуть на весь экран"
 	aspect_button.custom_minimum_size.y = 48
 	aspect_button.pressed.connect(_toggle_4_3_mode)
 	settings_box.add_child(aspect_button)
@@ -836,7 +858,13 @@ func _setup_game_overlays() -> void:
 	close_settings.pressed.connect(func(): settings_panel.visible = false)
 	settings_box.add_child(close_settings)
 
-	chat_panel = _make_overlay_panel(hud_root, Vector2(352.0, 430.0))
+	chat_panel = _make_overlay_panel(hud_root, Vector2(390.0, 310.0))
+	chat_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	chat_panel.offset_left = 14.0
+	chat_panel.offset_top = 82.0
+	chat_panel.offset_right = 404.0
+	chat_panel.offset_bottom = 392.0
+	chat_panel.visible = true
 	var chat_box := VBoxContainer.new()
 	chat_box.add_theme_constant_override("separation", 10)
 	chat_panel.add_child(chat_box)
@@ -886,21 +914,28 @@ func _toggle_settings_panel() -> void:
 
 func _toggle_chat_panel() -> void:
 	chat_panel.visible = not chat_panel.visible
+	chat_button.visible = not chat_panel.visible
 	settings_panel.visible = false
 	if chat_panel.visible and chat_input != null:
 		chat_input.grab_focus()
 
 func _toggle_4_3_mode() -> void:
 	_screen_mode_4_3 = not _screen_mode_4_3
-	if player != null and player.camera != null:
-		player.camera.keep_aspect = Camera3D.KEEP_WIDTH if _screen_mode_4_3 else Camera3D.KEEP_HEIGHT
-		player.camera.fov = 88.0 if _screen_mode_4_3 else 70.0
+	# Render in 4:3 internally, then stretch the full frame across the display.
+	# This is actual image stretching, not camera zoom or a wider FOV.
+	var window := get_window()
+	if _screen_mode_4_3:
+		window.content_scale_size = Vector2i(960, 720)
+		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	else:
+		window.content_scale_size = Vector2i(1280, 720)
+		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	for child in settings_panel.get_children():
 		if child is VBoxContainer:
 			for item in child.get_children():
 				if item is Button:
 					if item.text.begins_with("Включить") or item.text.begins_with("Вернуть"):
-						item.text = "Вернуть обычный формат" if _screen_mode_4_3 else "Включить режим 4:3"
+						item.text = "Обычный формат" if _screen_mode_4_3 else "4:3 — растянуть на весь экран"
 
 func _append_chat_message(sender: String, message: String, tint: Color) -> void:
 	if chat_log == null:
@@ -916,8 +951,12 @@ func _send_chat_message(_submitted: String = "") -> void:
 	var message := chat_input.text.strip_edges()
 	if message.is_empty():
 		return
-	_append_chat_message("ВЫ", message, Color(0.91, 0.93, 0.94))
 	chat_input.clear()
+	if message.to_lower() == "!chat":
+		chat_panel.visible = false
+		chat_button.visible = true
+		return
+	_append_chat_message("ВЫ", message, Color(0.91, 0.93, 0.94))
 
 func _publish_world_bulletin() -> void:
 	var senders := ["СМИ", "ДИСПЕТЧЕР", "ФСБ", "МВД"]
