@@ -161,7 +161,9 @@ func _setup_ground_and_roads() -> void:
 		_add_static_plane("TownSidewalk", Vector3(-4.0, 0.015, side * 7.1), Vector2(82.0, 2.4), Color.WHITE, SIDEWALK_TEXTURE)
 		_add_static_plane("DustyRoadShoulder", Vector3(180.0, -0.018, side * 7.0), Vector2(900.0, 1.6), Color(0.92, 0.87, 0.75), DIRT_TEXTURE)
 		_add_static_plane("OuterRoadVerge", Vector3(180.0, -0.205, side * 10.4), Vector2(900.0, 4.8), Color(0.88, 0.83, 0.71), DIRT_TEXTURE)
-	# Faded lane markings as a small number of repeated meshes.
+	# Faded lane markings and long worn edge lines keep the road readable at speed.
+	_add_box_visual("RoadEdgeLine", Vector3(180.0, -0.012, -4.62), Vector3(900.0, 0.018, 0.075), Color(0.72, 0.70, 0.61), false)
+	_add_box_visual("RoadEdgeLine", Vector3(180.0, -0.012, 4.62), Vector3(900.0, 0.018, 0.075), Color(0.72, 0.70, 0.61), false)
 	for x in range(-36, 620, 12):
 		_add_box_visual("RoadDash", Vector3(float(x), 0.018, 0.0), Vector3(5.2, 0.025, 0.12), Color(0.83, 0.76, 0.53), false)
 
