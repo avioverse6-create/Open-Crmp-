@@ -40,6 +40,21 @@ class TouchStick extends Control:
 		draw_arc(center, radius, 0.0, TAU, 64, Color(0.76, 0.81, 0.84, 0.5), 2.0, true)
 		draw_circle(center + value * radius, radius * 0.42, Color(0.88, 0.91, 0.93, 0.84))
 
+class SpeedGauge extends Control:
+	var speed := 0.0
+	func _draw() -> void:
+		var center := size * 0.5
+		var radius := minf(size.x, size.y) * 0.43
+		draw_arc(center, radius, deg_to_rad(135.0), deg_to_rad(405.0), 72, Color(0.82, 0.87, 0.88, 0.24), 5.0, true)
+		var progress := clampf(speed / 180.0, 0.0, 1.0)
+		if progress > 0.0:
+			draw_arc(center, radius, deg_to_rad(135.0), deg_to_rad(135.0 + 270.0 * progress), 72, Color(0.91, 0.94, 0.88, 0.96), 5.0, true)
+		draw_string(ThemeDB.fallback_font, Vector2(0.0, center.y + 8.0), str(int(speed)), HORIZONTAL_ALIGNMENT_CENTER, size.x, 27, Color(0.98, 0.98, 0.94))
+		draw_string(ThemeDB.fallback_font, Vector2(0.0, center.y + 29.0), "KM/H", HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, Color(0.72, 0.78, 0.78, 0.88))
+	func set_speed(value: float) -> void:
+		speed = maxf(value, 0.0)
+		queue_redraw()
+
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CAR_SCRIPT = preload("res://scripts/traffic_car.gd")
 const BUILDING_PATHS: Array[String] = [
@@ -75,7 +90,7 @@ var player: CharacterBody3D
 var personal_car: CharacterBody3D
 var stick: TouchStick
 var hud_layer: CanvasLayer
-var speed_label: Label
+var speed_label: SpeedGauge
 var interaction_button: Button
 var drive_buttons: Array[Button] = []
 var car_model: Node3D
@@ -99,7 +114,7 @@ func _process(_delta: float) -> void:
 	if speed_label != null:
 		speed_label.visible = driving
 		if driving:
-			speed_label.text = "%03d" % int(personal_car.get("speed_kmh"))
+			speed_label.set_speed(float(personal_car.get("speed_kmh")) if personal_car != null else 0.0)
 	if interaction_button != null and personal_car != null:
 		interaction_button.visible = driving or player.global_position.distance_to(personal_car.global_position) < 5.2
 		interaction_button.text = "↗" if not driving else "⇱"
@@ -345,12 +360,10 @@ func _setup_mobile_hud() -> void:
 	for button in drive_buttons:
 		button.visible = false
 
-	speed_label = Label.new()
-	speed_label.position = Vector2(-126.0, 28.0)
-	speed_label.size = Vector2(100.0, 48.0)
+	speed_label = SpeedGauge.new()
+	speed_label.position = Vector2(-136.0, 24.0)
+	speed_label.size = Vector2(112.0, 112.0)
 	speed_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	speed_label.add_theme_font_size_override("font_size", 32)
-	speed_label.add_theme_color_override("font_color", Color(0.95, 0.96, 0.93))
 	root.add_child(speed_label)
 	speed_label.visible = false
 
