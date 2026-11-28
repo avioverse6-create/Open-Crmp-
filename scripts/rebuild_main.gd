@@ -664,6 +664,8 @@ func _build_roadside_service_stop() -> void:
 	_add_box_visual("ServiceShopDoor", base + Vector3(1.74, 1.75, 8.0), Vector3(0.10, 2.0, 0.78), Color(0.20, 0.24, 0.23), false)
 	_add_box_visual("ServiceShopSign", base + Vector3(1.78, 3.65, 8.0), Vector3(0.18, 0.65, 4.2), Color(0.70, 0.28, 0.16), false)
 	_add_box_visual("ServiceShopSignInset", base + Vector3(1.66, 3.65, 8.0), Vector3(0.06, 0.43, 3.75), Color(0.83, 0.77, 0.65), false)
+	_add_world_sign_text("GAS  •  MARKET", base + Vector3(1.60, 3.59, 8.0), 52, Color(0.16, 0.18, 0.17))
+	_add_world_sign_text("OPEN 24H", base + Vector3(1.60, 3.22, 8.0), 22, Color(0.76, 0.25, 0.15))
 	# Broad canopy with four slim supports; no dynamic lights or physics bodies.
 	_add_box_visual("FuelCanopy", base + Vector3(-5.0, 4.3, -1.0), Vector3(15.0, 0.38, 11.0), Color(0.68, 0.65, 0.55), false)
 	_add_box_visual("FuelCanopyTrim", base + Vector3(-5.0, 4.05, -1.0), Vector3(15.2, 0.18, 0.34), Color(0.70, 0.25, 0.16), false)
@@ -682,8 +684,27 @@ func _build_roadside_service_stop() -> void:
 	_add_box_visual("ServiceSignPost", base + Vector3(-15.0, 3.2, 8.0), Vector3(0.28, 6.4, 0.28), Color(0.30, 0.29, 0.25), false)
 	_add_box_visual("ServiceSignBoard", base + Vector3(-15.0, 6.4, 8.0), Vector3(0.42, 3.0, 5.2), Color(0.66, 0.26, 0.15), false)
 	_add_box_visual("ServiceSignInset", base + Vector3(-14.76, 6.4, 8.0), Vector3(0.08, 2.35, 4.45), Color(0.82, 0.75, 0.59), false)
+	_add_world_sign_text("GAS", base + Vector3(-14.68, 6.85, 8.0), 82, Color(0.18, 0.19, 0.17))
+	_add_world_sign_text("24H", base + Vector3(-14.68, 5.85, 8.0), 42, Color(0.72, 0.20, 0.12))
 	# Low perimeter fence defines the lot without blocking the road view.
 	for x in range(0, 7):
 		var fence_x := base.x - 15.0 + float(x) * 5.0
 		_add_box_visual("ServiceFencePost", Vector3(fence_x, 0.72, base.z + 13.0), Vector3(0.18, 1.44, 0.18), Color(0.34, 0.31, 0.25), false)
 	_add_box_visual("ServiceFenceRail", Vector3(base.x, 0.95, base.z + 13.0), Vector3(30.0, 0.12, 0.12), Color(0.34, 0.31, 0.25), false)
+
+
+func _add_world_sign_text(value: String, at: Vector3, size_px: int, tint: Color) -> void:
+	var label := Label3D.new()
+	label.name = "WorldSignText"
+	label.text = value
+	label.font_size = size_px
+	label.pixel_size = 0.0045
+	label.modulate = tint
+	label.outline_size = 5
+	label.outline_modulate = Color(0.08, 0.08, 0.07, 0.9)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.rotation_degrees.y = 90.0
+	label.position = at
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(label)
