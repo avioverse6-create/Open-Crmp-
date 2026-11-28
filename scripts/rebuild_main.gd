@@ -298,8 +298,9 @@ func _add_cylinder_between(label: String, from: Vector3, to: Vector3, radius: fl
 	mesh.radial_segments = 6
 	node.mesh = mesh
 	node.position = (from + to) * 0.5
-	node.look_at(to, Vector3.UP)
-	node.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	var cable_direction := delta.normalized()
+	if cable_direction.length_squared() > 0.0001:
+		node.quaternion = Quaternion(Vector3.UP, cable_direction)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
