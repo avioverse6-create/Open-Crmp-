@@ -1,9 +1,10 @@
 # Compact game textures
 
-The 128x128 grass, brick and roof textures are selected from **Tiny Texture Pack 1** by Screaming Brain Studios.
+The ground uses an original 128×128 seamless SVG tile authored for this project.
 
-- Source: https://opengameart.org/content/tiny-texture-pack
-- License: CC0 1.0 (public domain dedication); attribution is optional.
-- The original pack includes 375 small seamless textures and is designed for older/small-footprint games without PBR maps.
+- File: `grass_tile.svg`
+- Style: muted, hand-painted grass marks inspired by late-1990s / early-2000s open-world game textures
+- Format: vector SVG, so it remains sharp while using very little storage
+- No photogrammetry or large PBR texture maps are required for the ground
 
-These are game-art materials, not photogrammetry scans. Keep the 128x128 variants for mobile builds.
+Keep the tile subtle and low-contrast so it can repeat across large mobile terrain without distracting from roads and buildings.
