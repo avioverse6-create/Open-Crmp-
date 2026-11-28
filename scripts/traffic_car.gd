@@ -118,7 +118,7 @@ func _update_vehicle_visual(delta: float) -> void:
 	_previous_drive_speed = drive_speed
 	var pitch := clampf(-speed_change * 0.0035, -0.055, 0.055) if is_player_driven else 0.0
 	var roll := -mobile_steer * 0.025 if is_player_driven else 0.0
-	var suspension := absf(sin(_suspension_clock)) * 0.012 if speed_kmh > 2.0 else 0.0
+	var suspension := sin(_suspension_clock) * 0.009 if speed_kmh > 2.0 else 0.0
 	vehicle_visual.position = vehicle_visual_base_position + Vector3(0.0, suspension, 0.0)
 	vehicle_visual.rotation = vehicle_visual_base_rotation + Vector3(pitch, 0.0, roll)
 
@@ -357,15 +357,21 @@ func _drive_player(delta: float) -> void:
 		drive_speed = move_toward(drive_speed, 0.0, braking * delta)
 
 	if absf(drive_speed) > 0.15:
-		# Steering is relative to the vehicle's forward axis; reverse steering
-		# naturally flips when the car is backing up.
-		rotation.y -= steer * steering_speed * delta * sign(drive_speed)
+		# Steering response scales with speed; reverse steering flips naturally.
+		var steering_factor := clampf(absf(drive_speed) / 6.0, 0.18, 1.0)
+		rotation.y -= steer * steering_speed * steering_factor * delta * sign(drive_speed)
 
 	fuel_liters = maxf(0.0, fuel_liters - absf(drive_speed) * 0.00008 * delta)
 	speed_kmh = absf(drive_speed) * 3.6
 	var forward := -global_basis.z
-	velocity.x = forward.x * drive_speed
-	velocity.z = forward.z * drive_speed
+	# A little lateral inertia makes turns feel like a car rather than a rigid
+	# character sliding instantly onto its new heading.
+	var target_horizontal := Vector3(forward.x * drive_speed, 0.0, forward.z * drive_speed)
+	var current_horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	var traction := 1.0 - exp(-delta * 7.5)
+	var smoothed_horizontal := current_horizontal.lerp(target_horizontal, traction)
+	velocity.x = smoothed_horizontal.x
+	velocity.z = smoothed_horizontal.z
 	move_and_slide()
 	_spin_wheels(delta, drive_speed)
 
