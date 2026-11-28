@@ -468,6 +468,7 @@ func _spawn_personal_car() -> void:
 	personal_car = CharacterBody3D.new()
 	personal_car.name = "PlayerCar"
 	personal_car.set_script(CAR_SCRIPT)
+	personal_car.position.y = -0.035
 	personal_car.speed = 0.0
 	personal_car.max_drive_speed = 38.0
 	personal_car.start_x = -15.0
@@ -490,10 +491,10 @@ func _spawn_personal_car() -> void:
 		return
 	_strip_empty_mesh_instances(car_model)
 	_disable_mesh_shadows(car_model)
-	car_model.scale = Vector3.ONE * 2.45
-	car_model.position.y = 0.02
 	personal_car.add_child(car_model)
-	personal_car.call("register_vehicle_visual", car_model, 0.72)
+	var fitted_size := _fit_vehicle_visual(car_model, 4.65)
+	personal_car.call("configure_vehicle_bounds", fitted_size)
+	personal_car.call("register_vehicle_visual", car_model, 0.38)
 
 
 func _spawn_traffic_cars() -> void:
@@ -511,6 +512,7 @@ func _spawn_traffic_car(vehicle_scene: PackedScene, start_x: float, lane_z: floa
 	var traffic_car := CharacterBody3D.new()
 	traffic_car.name = "AmbientTrafficCar"
 	traffic_car.set_script(CAR_SCRIPT)
+	traffic_car.position.y = -0.035
 	traffic_car.speed = traffic_speed
 	traffic_car.max_drive_speed = 14.0
 	traffic_car.start_x = start_x
@@ -524,10 +526,39 @@ func _spawn_traffic_car(vehicle_scene: PackedScene, start_x: float, lane_z: floa
 		return
 	_strip_empty_mesh_instances(visual)
 	_disable_mesh_shadows(visual)
-	visual.scale = Vector3.ONE * 2.45
-	visual.position.y = 0.02
 	traffic_car.add_child(visual)
-	traffic_car.call("register_vehicle_visual", visual, 0.72)
+	var fitted_size := _fit_vehicle_visual(visual, 4.65)
+	traffic_car.call("configure_vehicle_bounds", fitted_size)
+	traffic_car.call("register_vehicle_visual", visual, 0.38)
+
+func _fit_vehicle_visual(model: Node3D, target_length: float) -> Vector3:
+	# Normalize the downloaded GLB using its actual mesh bounds instead of a
+	# guessed global scale. The model's underside is aligned to the road plane.
+	model.position = Vector3.ZERO
+	model.rotation = Vector3.ZERO
+	model.scale = Vector3.ONE
+	var inverse_root := model.global_transform.affine_inverse()
+	var bounds := AABB()
+	var has_bounds := false
+	for item in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := item as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var local_transform: Transform3D = inverse_root * mesh_instance.global_transform
+		var mesh_bounds: AABB = mesh_instance.get_aabb() * local_transform
+		if not has_bounds:
+			bounds = mesh_bounds
+			has_bounds = true
+		else:
+			bounds = bounds.merge(mesh_bounds)
+	if not has_bounds or bounds.size.z < 0.05:
+		push_warning("Vehicle GLB has no measurable mesh bounds; using conservative fallback dimensions.")
+		return Vector3(1.9, 1.45, target_length)
+	var scale_factor := target_length / bounds.size.z
+	model.scale = Vector3.ONE * scale_factor
+	var center := bounds.get_center()
+	model.position = Vector3(-center.x * scale_factor, -bounds.position.y * scale_factor + 0.025, -center.z * scale_factor)
+	return bounds.size * scale_factor
 
 func _spawn_building(path: String, at: Vector3, model_scale: float, is_home: bool) -> void:
 	if not ResourceLoader.exists(path):
