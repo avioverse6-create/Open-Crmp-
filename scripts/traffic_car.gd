@@ -305,6 +305,8 @@ func _drive_player(delta: float) -> void:
 		drive_speed = move_toward(drive_speed, 0.0, braking * delta)
 
 	if absf(drive_speed) > 0.15:
+		# Steering is relative to the vehicle's forward axis; reverse steering
+		# naturally flips when the car is backing up.
 		rotation.y -= steer * steering_speed * delta * sign(drive_speed)
 
 	fuel_liters = maxf(0.0, fuel_liters - absf(drive_speed) * 0.00008 * delta)
