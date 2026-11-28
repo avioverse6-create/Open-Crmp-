@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - gta-sa-rebuild
+  push:
+    branches:
+      - gta-sa-rebuild
 
 permissions:
   contents: read
@@ -168,6 +171,16 @@ jobs:
           else
             rm -f assets/audio/civilian_jet_flyby.mp3
             echo "Optional jet audio unavailable; flyby will be silent."
+          fi
+
+      - name: Download optional civilian jet flyby audio
+        run: |
+          mkdir -p assets/audio
+          if curl -fL --retry 2 --connect-timeout 20 "https://sfxmint.com/dl/jet-flyby-02.mp3" -o assets/audio/civilian_jet_flyby.mp3 && test -s assets/audio/civilian_jet_flyby.mp3; then
+            echo "Civilian jet flyby audio downloaded."
+          else
+            rm -f assets/audio/civilian_jet_flyby.mp3
+            echo "Optional civilian jet audio unavailable; flyby will be silent."
           fi
 
       - name: Validate every runtime asset referenced by gameplay
