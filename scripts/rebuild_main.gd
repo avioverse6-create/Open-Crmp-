@@ -80,6 +80,7 @@ var interaction_button: Button
 var drive_buttons: Array[Button] = []
 var car_model: Node3D
 var camera_zoom_slider: HSlider
+var _last_driving_state := false
 
 func _ready() -> void:
 	_setup_sky_and_sun()
@@ -99,9 +100,12 @@ func _process(_delta: float) -> void:
 		speed_label.visible = driving
 		if driving:
 			speed_label.text = "%03d" % int(personal_car.get("speed_kmh"))
-	if interaction_button != null:
+	if interaction_button != null and personal_car != null:
 		interaction_button.visible = driving or player.global_position.distance_to(personal_car.global_position) < 5.2
 		interaction_button.text = "↗" if not driving else "⇱"
+	if driving != _last_driving_state:
+		_last_driving_state = driving
+		_update_drive_ui()
 
 func _setup_sky_and_sun() -> void:
 	var world := WorldEnvironment.new()
