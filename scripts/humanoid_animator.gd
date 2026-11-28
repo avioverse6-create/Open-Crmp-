@@ -21,6 +21,7 @@ var _phase := 0.0
 var _clock := 0.0
 var _has_imported_clips := false
 static var _source_clips: Dictionary = {}
+static var _source_checked := false
 
 func bind(character_root: Node) -> void:
 	_animation_player = null
@@ -60,7 +61,8 @@ func _find_bone(skeleton: Skeleton3D, wanted: String) -> int:
 	return -1
 
 func _load_and_retarget_clips(character_root: Node) -> void:
-	if _source_clips.is_empty():
+	if not _source_checked:
+		_source_checked = true
 		var source := AnimationLibraryScene.instantiate()
 		var players := source.find_children("*", "AnimationPlayer", true, false)
 		var skeletons := source.find_children("*", "Skeleton3D", true, false)
