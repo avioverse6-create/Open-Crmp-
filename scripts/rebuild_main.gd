@@ -178,18 +178,24 @@ func _build_settlement() -> void:
 		var path := BUILDING_PATHS[i % BUILDING_PATHS.size()]
 		_spawn_building(path, slots[i], 1.0, i == 0)
 	# Residential streets form a connected grid instead of leaving houses stranded on grass.
-	for street_z in [-19.0, 19.0]:
+	for street_z_value in [-19.0, 19.0]:
+		var street_z: float = float(street_z_value)
 		_add_static_plane("ResidentialStreet", Vector3(-4.0, -0.028, street_z), Vector2(132.0, 7.0), Color.WHITE, ROAD_TEXTURE)
-		for sidewalk_side in [-1.0, 1.0]:
+		for sidewalk_side_value in [-1.0, 1.0]:
+			var sidewalk_side: float = float(sidewalk_side_value)
 			_add_static_plane("ResidentialSidewalk", Vector3(-4.0, 0.012, street_z + sidewalk_side * 4.65), Vector2(132.0, 1.8), Color.WHITE, SIDEWALK_TEXTURE)
-	for street_x in [-60.0, 60.0]:
+	for street_x_value in [-60.0, 60.0]:
+		var street_x: float = float(street_x_value)
 		_add_static_plane("ResidentialConnector", Vector3(street_x, -0.026, 0.0), Vector2(7.0, 46.0), Color.WHITE, ROAD_TEXTURE)
-		for sidewalk_side in [-1.0, 1.0]:
+		for sidewalk_side_value in [-1.0, 1.0]:
+			var sidewalk_side: float = float(sidewalk_side_value)
 			_add_static_plane("ResidentialConnectorWalk", Vector3(street_x + sidewalk_side * 4.65, 0.012, 0.0), Vector2(1.8, 46.0), Color.WHITE, SIDEWALK_TEXTURE)
 	# Driveways and front-yard dirt strips connect each lot to its street.
-	for lot_x in [-48.0, -32.0, -16.0, 0.0, 16.0, 32.0, 48.0]:
-		for lot_side in [-1.0, 1.0]:
-			var lot_z := lot_side * 28.0
+	for lot_x_value in [-48.0, -32.0, -16.0, 0.0, 16.0, 32.0, 48.0]:
+		var lot_x: float = float(lot_x_value)
+		for lot_side_value in [-1.0, 1.0]:
+			var lot_side: float = float(lot_side_value)
+			var lot_z: float = lot_side * 28.0
 			var drive_z := lot_side * 22.8
 			_add_decorative_plane("HouseDriveway", Vector3(lot_x, -0.012, drive_z), Vector2(4.0, 7.2), ROAD_TEXTURE, Color(0.82, 0.80, 0.73))
 			_add_decorative_plane("FrontYardDirt", Vector3(lot_x + 4.6, -0.198, lot_z - lot_side * 1.5), Vector2(4.2, 6.5), DIRT_TEXTURE, Color(0.91, 0.84, 0.70))
@@ -205,8 +211,10 @@ func _build_settlement() -> void:
 		_spawn_prop(BUSH_PROP, Vector3(float(x), 0.0, -10.0), 0.75)
 		_spawn_prop(GRASS_PROP, Vector3(float(x) + 2.0, 0.0, 10.0), 0.8)
 	# Repeated street lamps and small waste bins make the residential blocks feel occupied.
-	for lamp_x in [-52.0, -36.0, -20.0, -4.0, 12.0, 28.0, 44.0]:
-		for lamp_side in [-1.0, 1.0]:
+	for lamp_x_value in [-52.0, -36.0, -20.0, -4.0, 12.0, 28.0, 44.0]:
+		var lamp_x: float = float(lamp_x_value)
+		for lamp_side_value in [-1.0, 1.0]:
+			var lamp_side: float = float(lamp_side_value)
 			_spawn_optional_prop("res://assets/models/vinish_city/street-light.glb", Vector3(lamp_x, 0.0, lamp_side * 14.7), 0.82)
 		_add_box_visual("ResidentialWasteBin", Vector3(lamp_x + 4.0, 0.48, -14.4), Vector3(0.65, 0.96, 0.62), Color(0.22, 0.27, 0.24), false)
 	# Street furniture from the compact city kit adds scale and recognizable town details.
