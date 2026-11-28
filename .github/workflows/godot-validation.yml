@@ -5,6 +5,7 @@ on:
     branches: [gta-sa-rebuild]
     paths:
       - "scripts/**/*.gd"
+      - "scripts/*.gd"
       - "project.godot"
   workflow_dispatch:
 
