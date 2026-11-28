@@ -129,6 +129,22 @@ jobs:
           fetch_city_asset "https://models.vinish.dev/city-kit/traffic-signal.glb" "traffic-signal.glb"
           fetch_city_asset "https://models.vinish.dev/city-kit/fire-hydrant.glb" "fire-hydrant.glb"
           ls -lh assets/models/vinish_city
+      - name: Download optional CC0 civilian regional jet
+        run: |
+          mkdir -p assets/models/aircraft
+          aircraft_url="https://files.innerscene.com/library/regional-jet-aircraft-ae1f8f3d/0b06365d037c56e9f4b4/regional-jet-aircraft.glb"
+          if curl -fL --retry 2 --connect-timeout 20 "$aircraft_url" -o assets/models/aircraft/regional_jet.glb && test -s assets/models/aircraft/regional_jet.glb; then
+            magic="$(head -c 4 assets/models/aircraft/regional_jet.glb)"
+            if [ "$magic" = "glTF" ]; then
+              echo "Optional civilian regional jet verified."
+            else
+              rm -f assets/models/aircraft/regional_jet.glb
+              echo "Optional aircraft download was not a GLB; skipping."
+            fi
+          else
+            rm -f assets/models/aircraft/regional_jet.glb
+            echo "Optional civilian aircraft unavailable; sky flyover will be skipped."
+          fi
       - name: Validate every runtime asset referenced by gameplay
         run: |
           required_assets=(
