@@ -373,9 +373,9 @@ func _setup_mobile_hud() -> void:
 	camera_zoom_slider.max_value = 7.5
 	camera_zoom_slider.step = 0.25
 	camera_zoom_slider.value = 4.2
-	camera_zoom_slider.position = Vector2(-170.0, 88.0)
-	camera_zoom_slider.size = Vector2(140.0, 28.0)
-	camera_zoom_slider.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	camera_zoom_slider.position = Vector2(88.0, 34.0)
+	camera_zoom_slider.size = Vector2(142.0, 28.0)
+	camera_zoom_slider.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	camera_zoom_slider.value_changed.connect(func(value: float): player.call("set_camera_distance", value))
 	root.add_child(camera_zoom_slider)
 
