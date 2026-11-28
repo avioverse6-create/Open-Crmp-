@@ -197,7 +197,8 @@ func _build_settlement() -> void:
 			var lot_side: float = float(lot_side_value)
 			var lot_z: float = lot_side * 28.0
 			var drive_z := lot_side * 22.8
-			_add_decorative_plane("HouseDriveway", Vector3(lot_x, -0.012, drive_z), Vector2(4.0, 7.2), ROAD_TEXTURE, Color(0.82, 0.80, 0.73))
+			_add_decorative_plane("HouseDriveway", Vector3(lot_x, -0.012, drive_z), Vector2(6.2, 7.2), ROAD_TEXTURE, Color(0.82, 0.80, 0.73))
+			_add_box_visual("DrivewayParkingStop", Vector3(lot_x, 0.035, lot_z - lot_side * 5.8), Vector3(5.8, 0.035, 0.12), Color(0.73, 0.70, 0.62), false)
 			_add_decorative_plane("FrontYardDirt", Vector3(lot_x + 4.6, -0.198, lot_z - lot_side * 1.5), Vector2(4.2, 6.5), DIRT_TEXTURE, Color(0.91, 0.84, 0.70))
 	# Faded crosswalks at the two residential junctions.
 	for cross_x in [-60.0, 52.0]:
@@ -359,7 +360,7 @@ func _spawn_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector3(-15.0, 0.08, -14.0)
+	player.position = Vector3(-15.0, 0.08, -17.2)
 	add_child(player)
 
 func _spawn_personal_car() -> void:
@@ -372,9 +373,9 @@ func _spawn_personal_car() -> void:
 	personal_car.set_script(CAR_SCRIPT)
 	personal_car.speed = 0.0
 	personal_car.max_drive_speed = 38.0
-	personal_car.start_x = -10.0
+	personal_car.start_x = -15.0
 	personal_car.end_x = 700.0
-	personal_car.lane_z = -13.0
+	personal_car.lane_z = -22.8
 	personal_car.direction = 1.0
 	add_child(personal_car)
 	var scene := load(vehicle_path) as PackedScene
