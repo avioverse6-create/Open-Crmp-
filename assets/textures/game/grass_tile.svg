@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<rect width="128" height="128" fill="#59684a"/>
+<path d="M0 18L128 18M0 67L128 67M0 112L128 112" stroke="#667651" stroke-width="1" opacity=".18"/>
+<g fill="none" stroke-linecap="round">
+<g stroke="#3f5239" stroke-width="2" opacity=".65">
+<path d="M8 16l5-8m-5 8l-2-7m2 7l8-5M31 39l-2-9m2 9l7-7m-7 7l-6-4M57 15l4-9m-4 9l-7-7m7 7l8-4M83 47l-3-10m3 10l8-7m-8 7l-7-3M110 22l5-9m-5 9l-6-6m6 6l8-3M18 88l4-10m-4 10l-7-7m7 7l8-4M49 73l-2-9m2 9l8-6m-8 6l-7-2M76 95l5-11m-5 11l-7-7m7 7l8-4M105 78l-2-10m2 10l8-7m-8 7l-7-3M123 119l-3-9m3 9l5-6"/>
+</g>
+<g stroke="#879363" stroke-width="1.7" opacity=".8">
+<path d="M17 27l-3-7m3 7l6-6m-6 6l-7-2M43 22l3-8m-3 8l-7-5m7 5l7-3M68 35l-2-8m2 8l7-5m-7 5l-6-2M96 12l-2-7m2 7l7-5m-7 5l-6-2M119 49l-3-8m3 8l7-5M8 58l3-8m-3 8l-7-4M33 62l-2-8m2 8l7-5m-7 5l-6-2M61 58l4-8m-4 8l-7-5m7 5l7-2M91 67l-2-8m2 8l7-5m-7 5l-7-2M116 91l4-8m-4 8l-7-5m7 5l7-2M27 109l-3-8m3 8l7-5m-7 5l-7-2M56 119l4-9m-4 9l-7-6m7 6l7-3M85 116l-2-8m2 8l7-5m-7 5l-6-2"/>
+</g>
+<g stroke="#b1a36b" stroke-width="1.2" opacity=".38">
+<path d="M5 43l5-5m20 25l5-5m17-35l5-5m22 34l5-5m18 18l5-5m-77 47l5-5m34-15l5-5m31 39l5-5m18-68l5-5"/>
+</g>
+</g>
+<g fill="#4a5a3b" opacity=".55">
+<circle cx="23" cy="48" r="2"/><circle cx="54" cy="45" r="1.5"/><circle cx="78" cy="20" r="2"/>
+<circle cx="104" cy="56" r="1.7"/><circle cx="14" cy="76" r="1.8"/><circle cx="43" cy="96" r="2"/>
+<circle cx="72" cy="79" r="1.5"/><circle cx="99" cy="103" r="2"/><circle cx="120" cy="31" r="1.6"/>
+</g>
+<g fill="#c0ad75" opacity=".24">
+<circle cx="12" cy="34" r="1"/><circle cx="39" cy="13" r="1"/><circle cx="62" cy="88" r="1"/>
+<circle cx="88" cy="38" r="1"/><circle cx="112" cy="66" r="1"/><circle cx="33" cy="117" r="1"/>
+<circle cx="78" cy="125" r="1"/><circle cx="121" cy="99" r="1"/>
+</g>
+</svg>
