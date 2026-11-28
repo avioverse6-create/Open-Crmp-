@@ -1,6 +1,11 @@
 name: Godot Source Validation
 
 on:
+  push:
+    branches: [gta-sa-rebuild]
+    paths:
+      - "scripts/**/*.gd"
+      - "project.godot"
   workflow_dispatch:
 
 permissions:
