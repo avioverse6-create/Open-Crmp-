@@ -83,10 +83,10 @@ const BUILDING_PATHS: Array[String] = [
 const GRASS_PROP = preload("res://assets/models/nature/grass.glb")
 const BUSH_PROP = preload("res://assets/models/nature/bush.glb")
 const TREE_PROP = preload("res://assets/models/ipe_amarelo.glb")
-const ROAD_TEXTURE = preload("res://assets/textures/asphalt.svg")
-const GRASS_TEXTURE = preload("res://assets/textures/game/grass_tile.svg")
-const DIRT_TEXTURE = preload("res://assets/textures/game/dirt_tile.svg")
-const SIDEWALK_TEXTURE = preload("res://assets/textures/concrete.svg")
+var ROAD_TEXTURE: Texture2D
+var GRASS_TEXTURE: Texture2D
+var DIRT_TEXTURE: Texture2D
+var SIDEWALK_TEXTURE: Texture2D
 
 var player: CharacterBody3D
 var personal_car: CharacterBody3D
@@ -100,6 +100,7 @@ var camera_zoom_slider: HSlider
 var _last_driving_state := false
 
 func _ready() -> void:
+	_load_game_textures()
 	_setup_sky_and_sun()
 	_setup_ground_and_roads()
 	_build_settlement()
@@ -123,6 +124,21 @@ func _process(_delta: float) -> void:
 	if driving != _last_driving_state:
 		_last_driving_state = driving
 		_update_drive_ui()
+
+func _load_game_textures() -> void:
+	# Runtime builds download the original CC0 texture files and reduce them to
+	# mobile-friendly 512px diffuse maps before Godot imports them.
+	ROAD_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/road_asphalt.jpg", "res://assets/textures/asphalt.svg")
+	GRASS_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/grass_patchy.jpg", "res://assets/textures/game/grass_tile.svg")
+	DIRT_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/dirt_ground.jpg", "res://assets/textures/game/dirt_tile.svg")
+	SIDEWALK_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/sidewalk_cobble.jpg", "res://assets/textures/concrete.svg")
+
+func _load_texture_with_fallback(primary_path: String, fallback_path: String) -> Texture2D:
+	if ResourceLoader.exists(primary_path):
+		var primary := load(primary_path) as Texture2D
+		if primary != null:
+			return primary
+	return load(fallback_path) as Texture2D
 
 func _setup_sky_and_sun() -> void:
 	var world := WorldEnvironment.new()
