@@ -2,6 +2,9 @@ name: Android debug APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - gta-sa-rebuild
 
 permissions:
   contents: read
@@ -145,6 +148,28 @@ jobs:
             rm -f assets/models/aircraft/regional_jet.glb
             echo "Optional civilian aircraft unavailable; sky flyover will be skipped."
           fi
+      - name: Download optional civilian regional jet and flyby audio
+        run: |
+          mkdir -p assets/models/aircraft assets/audio
+          aircraft_url="https://files.innerscene.com/library/regional-jet-aircraft-ae1f8f3d/0b06365d037c56e9f4b4/regional-jet-aircraft.glb"
+          if curl -fL --retry 2 --connect-timeout 20 "$aircraft_url" -o assets/models/aircraft/regional_jet.glb && test -s assets/models/aircraft/regional_jet.glb; then
+            if [ "$(head -c 4 assets/models/aircraft/regional_jet.glb)" = "glTF" ]; then
+              echo "Civilian regional jet model verified."
+            else
+              rm -f assets/models/aircraft/regional_jet.glb
+              echo "Optional aircraft model invalid; flyby model skipped."
+            fi
+          else
+            rm -f assets/models/aircraft/regional_jet.glb
+            echo "Optional aircraft model unavailable; flyby model skipped."
+          fi
+          if curl -fL --retry 2 --connect-timeout 20 "https://sfxmint.com/dl/jet-flyby-02.mp3" -o assets/audio/civilian_jet_flyby.mp3 && test -s assets/audio/civilian_jet_flyby.mp3; then
+            echo "Civilian jet flyby audio downloaded."
+          else
+            rm -f assets/audio/civilian_jet_flyby.mp3
+            echo "Optional jet audio unavailable; flyby will be silent."
+          fi
+
       - name: Validate every runtime asset referenced by gameplay
         run: |
           required_assets=(
