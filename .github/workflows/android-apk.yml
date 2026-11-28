@@ -15,6 +15,11 @@ jobs:
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
+      - name: Install image optimizer and import CC0 world textures
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          bash scripts/download_game_textures.sh
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
