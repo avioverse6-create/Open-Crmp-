@@ -248,6 +248,17 @@ func _build_roadside_landmarks() -> void:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var z := side * (28.0 + float(i % 4) * 5.0)
 		_add_rock_cluster(Vector3(x, -0.05, z), 1.0 + float(i % 3) * 0.28)
+	# Sparse roadside markers and discarded infrastructure break up the repeating terrain.
+	for i in range(5):
+		var marker_x := 118.0 + float(i) * 104.0
+		var marker_side := -1.0 if i % 2 == 0 else 1.0
+		var marker_z := marker_side * 11.8
+		_add_box_visual("RoadDistancePost", Vector3(marker_x, 0.62, marker_z), Vector3(0.24, 1.24, 0.20), Color(0.73, 0.69, 0.56), false)
+		_add_box_visual("RoadDistanceReflector", Vector3(marker_x, 0.86, marker_z - marker_side * 0.12), Vector3(0.06, 0.22, 0.10), Color(0.78, 0.34, 0.18), false)
+	# A few low roadside barriers near the service stop define the edge of the lot.
+	for i in range(4):
+		_add_box_visual("WastelandGuardPost", Vector3(224.0 + float(i) * 3.0, 0.42, 14.2), Vector3(0.22, 0.84, 0.22), Color(0.39, 0.37, 0.31), false)
+	_add_box_visual("WastelandGuardRail", Vector3(228.5, 0.64, 14.2), Vector3(12.8, 0.16, 0.18), Color(0.49, 0.45, 0.36), false)
 	# A small abandoned bus stop on the shoulder gives the route a human scale.
 	_add_box_visual("BusStopRoof", Vector3(168.0, 2.65, 16.0), Vector3(5.2, 0.22, 2.4), Color(0.35, 0.34, 0.29), false)
 	_add_box_visual("BusStopBack", Vector3(168.0, 1.45, 17.0), Vector3(5.0, 2.2, 0.12), Color(0.43, 0.42, 0.36), false)
@@ -695,6 +706,40 @@ func _build_roadside_service_stop() -> void:
 	_add_box_visual("ServiceSignInset", base + Vector3(-14.76, 6.4, 8.0), Vector3(0.08, 2.35, 4.45), Color(0.82, 0.75, 0.59), false)
 	_add_world_sign_text("GAS", base + Vector3(-14.68, 6.85, 8.0), 82, Color(0.18, 0.19, 0.17))
 	_add_world_sign_text("24H", base + Vector3(-14.68, 5.85, 8.0), 42, Color(0.72, 0.20, 0.12))
+	# Storefront depth: a shallow canopy, lit interior silhouettes, counter and cold-drink fridges.
+	_add_box_visual("ShopEntranceStep", base + Vector3(1.95, 0.12, 8.0), Vector3(0.55, 0.24, 1.65), Color(0.49, 0.48, 0.42), false)
+	_add_box_visual("ShopAwning", base + Vector3(1.48, 3.02, 8.0), Vector3(1.25, 0.16, 5.2), Color(0.68, 0.25, 0.16), false)
+	_add_box_visual("ShopAwningUnderside", base + Vector3(1.43, 2.91, 8.0), Vector3(1.18, 0.08, 5.0), Color(0.25, 0.27, 0.25), false)
+	_add_box_visual("ShopFacadeTopTrim", base + Vector3(1.86, 4.02, 8.0), Vector3(0.18, 0.16, 7.0), Color(0.76, 0.70, 0.57), false)
+	_add_box_visual("ShopFacadeBottomTrim", base + Vector3(1.86, 0.34, 8.0), Vector3(0.18, 0.14, 7.0), Color(0.35, 0.32, 0.27), false)
+	# Visible interior forms sit behind the glazing; these are static meshes, not physics objects.
+	_add_box_visual("ShopInteriorFloor", base + Vector3(1.45, 0.22, 8.0), Vector3(0.7, 0.08, 5.8), Color(0.36, 0.35, 0.31), false)
+	for shelf_z in [5.45, 6.05, 9.95, 10.55]:
+		_add_box_visual("ShopInteriorShelf", base + Vector3(0.95, 1.12, shelf_z), Vector3(0.55, 0.10, 0.48), Color(0.43, 0.39, 0.31), false)
+		_add_box_visual("ShopShelfProducts", base + Vector3(0.94, 1.34, shelf_z), Vector3(0.40, 0.30, 0.34), Color(0.63, 0.38, 0.18), false)
+	_add_box_visual("ShopCounter", base + Vector3(0.88, 0.72, 8.0), Vector3(0.72, 0.92, 1.85), Color(0.32, 0.29, 0.24), false)
+	_add_box_visual("ShopCounterTop", base + Vector3(0.82, 1.22, 8.0), Vector3(0.82, 0.12, 1.95), Color(0.70, 0.65, 0.53), false)
+	_add_box_visual("ShopDrinksFridge", base + Vector3(0.88, 1.42, 10.55), Vector3(0.62, 2.35, 0.78), Color(0.20, 0.30, 0.31), false)
+	_add_box_visual("ShopFridgeGlass", base + Vector3(0.53, 1.45, 10.55), Vector3(0.035, 1.78, 0.62), Color(0.34, 0.50, 0.51), false)
+	_add_box_visual("ShopACUnit", base + Vector3(0.2, 4.35, 10.2), Vector3(1.45, 0.62, 1.05), Color(0.48, 0.48, 0.43), false)
+	_add_box_visual("ShopACVent", base + Vector3(-0.55, 4.35, 10.2), Vector3(0.05, 0.42, 0.72), Color(0.20, 0.21, 0.19), false)
+	# Pump fascia labels and forecourt guidance make the station legible at a glance.
+	for i in range(3):
+		var pump_x := base.x - 10.0 + float(i) * 4.8
+		_add_world_sign_text("FUEL", Vector3(pump_x, 1.48, base.z - 1.48), 20, Color(0.90, 0.86, 0.72))
+		_add_box_visual("PumpGradeStripe", Vector3(pump_x, 1.94, base.z - 1.0), Vector3(0.82, 0.07, 0.66), Color(0.82, 0.73, 0.53), false)
+	# Forecourt parking bays and a marked pedestrian route.
+	for bay in range(3):
+		var bay_z := base.z + 7.0 + float(bay) * 4.0
+		_add_box_visual("ForecourtParkingLine", Vector3(base.x - 7.0, -0.07, bay_z), Vector3(0.09, 0.025, 3.2), Color(0.76, 0.72, 0.61), false)
+		_add_box_visual("ForecourtParkingLine", Vector3(base.x - 1.5, -0.07, bay_z), Vector3(0.09, 0.025, 3.2), Color(0.76, 0.72, 0.61), false)
+	_add_box_visual("ForecourtWalkway", Vector3(base.x + 1.2, -0.065, base.z + 8.0), Vector3(0.12, 0.025, 7.2), Color(0.84, 0.80, 0.68), false)
+	# Small service-yard objects add scale without expensive imported meshes.
+	_add_box_visual("ServiceTrashBin", base + Vector3(12.4, 0.62, 10.8), Vector3(0.9, 1.24, 0.9), Color(0.22, 0.27, 0.24), false)
+	_add_box_visual("ServiceTrashLid", base + Vector3(12.4, 1.27, 10.8), Vector3(1.0, 0.12, 1.0), Color(0.14, 0.17, 0.16), false)
+	_add_cylinder_visual("ServiceAirTank", base + Vector3(12.1, 0.72, 5.0), 0.38, 1.44, Color(0.48, 0.49, 0.43))
+	_add_box_visual("ServiceAirGauge", base + Vector3(11.68, 1.08, 5.0), Vector3(0.12, 0.28, 0.28), Color(0.82, 0.78, 0.66), false)
+	_add_box_visual("ServiceAirHose", base + Vector3(11.55, 0.62, 5.0), Vector3(0.08, 0.75, 0.08), Color(0.12, 0.13, 0.12), false)
 	# Low perimeter fence defines the lot without blocking the road view.
 	for x in range(0, 7):
 		var fence_x := base.x - 15.0 + float(x) * 5.0
