@@ -13,6 +13,7 @@ const BONE_NAMES := [
 	"mixamorigLeftUpLeg", "mixamorigRightUpLeg",
 	"mixamorigLeftLeg", "mixamorigRightLeg",
 	"mixamorigLeftFoot", "mixamorigRightFoot",
+	"mixamorigSpine", "mixamorigSpine1", "mixamorigNeck", "mixamorigHead",
 	"mixamorigLeftArm", "mixamorigRightArm",
 	"mixamorigLeftForeArm", "mixamorigRightForeArm"
 ]
@@ -136,6 +137,15 @@ func update(delta: float, moving: bool, running: bool) -> void:
 		_set_pose(skeleton, bones, "mixamorigRightUpLeg", -swing, Vector3.RIGHT)
 		_set_pose(skeleton, bones, "mixamorigLeftLeg", left_knee, Vector3.RIGHT)
 		_set_pose(skeleton, bones, "mixamorigRightLeg", right_knee, Vector3.RIGHT)
+		# Feet counter-rotate during each step so the shoes do not point sharply down.
+		_set_pose(skeleton, bones, "mixamorigLeftFoot", -left_knee * 0.42, Vector3.RIGHT)
+		_set_pose(skeleton, bones, "mixamorigRightFoot", -right_knee * 0.42, Vector3.RIGHT)
+		# Small torso and head compensation gives the fallback a complete gait silhouette.
+		var torso_lean := 0.055 if running else 0.025
+		_set_pose(skeleton, bones, "mixamorigSpine", torso_lean if moving else 0.0, Vector3.RIGHT)
+		_set_pose(skeleton, bones, "mixamorigSpine1", swing * 0.045, Vector3.UP)
+		_set_pose(skeleton, bones, "mixamorigNeck", -torso_lean * 0.45 if moving else 0.0, Vector3.RIGHT)
+		_set_pose(skeleton, bones, "mixamorigHead", -torso_lean * 0.3 if moving else 0.0, Vector3.RIGHT)
 		_set_pose(skeleton, bones, "mixamorigLeftArm", swing * 0.68, Vector3.UP)
 		_set_pose(skeleton, bones, "mixamorigRightArm", -swing * 0.68, Vector3.UP)
 		_set_pose(skeleton, bones, "mixamorigLeftForeArm", -0.16 - left_knee * 0.20, Vector3.FORWARD)
