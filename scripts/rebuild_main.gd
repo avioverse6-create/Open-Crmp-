@@ -360,7 +360,7 @@ func _spawn_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector3(-15.0, 0.08, -17.2)
+	player.position = Vector3(-15.0, 0.08, -17.8)
 	add_child(player)
 
 func _spawn_personal_car() -> void:
