@@ -18,6 +18,7 @@ var _current_animation := ""
 var _skeleton: Skeleton3D
 var _base_poses: Dictionary = {}
 var _phase := 0.0
+var _clock := 0.0
 var _has_imported_clips := false
 static var _source_clips: Dictionary = {}
 
@@ -136,6 +137,7 @@ func _load_and_retarget_clips(character_root: Node) -> void:
 func update(delta: float, moving: bool, running: bool) -> void:
 	if _skeleton == null or not is_instance_valid(_skeleton):
 		return
+	_clock += delta
 	if moving:
 		_phase = fposmod(_phase + delta * (10.2 if running else 7.0), TAU)
 	if _has_imported_clips and _animation_player != null:
@@ -163,7 +165,7 @@ func _apply_procedural_legs(moving: bool, running: bool) -> void:
 	_set_bone("mixamorigLeftFoot", -left_knee * 0.38, Vector3.RIGHT)
 	_set_bone("mixamorigRightFoot", -right_knee * 0.38, Vector3.RIGHT)
 	var lean := 0.055 if moving and running else (0.025 if moving else 0.0)
-	var breathing := sin(_phase * 0.42) * 0.012 if not moving else 0.0
+	var breathing := sin(_clock * 1.8) * 0.012 if not moving else 0.0
 	_set_bone("mixamorigSpine", lean + breathing, Vector3.RIGHT)
 	_set_bone("mixamorigSpine1", swing * 0.05, Vector3.UP)
 	_set_bone("mixamorigNeck", -lean * 0.4, Vector3.RIGHT)
@@ -177,8 +179,8 @@ func _apply_arm_motion(moving: bool, running: bool) -> void:
 	# Mixamo citizen models are authored in a T-pose. Lower both upper arms
 	# into a natural resting position, then swing them opposite the legs.
 	# Reset from bind pose each frame to prevent quaternion drift.
-	_set_bone("mixamorigLeftArm", 0.92 + swing, Vector3.FORWARD)
-	_set_bone("mixamorigRightArm", -0.92 - swing, Vector3.FORWARD)
+	_set_bone("mixamorigLeftArm", -0.92 + swing, Vector3.FORWARD)
+	_set_bone("mixamorigRightArm", 0.92 - swing, Vector3.FORWARD)
 	_set_bone("mixamorigLeftForeArm", left_elbow, Vector3.RIGHT)
 	_set_bone("mixamorigRightForeArm", right_elbow, Vector3.RIGHT)
 	_set_bone("mixamorigLeftHand", -0.06, Vector3.RIGHT)
