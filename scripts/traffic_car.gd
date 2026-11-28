@@ -76,7 +76,8 @@ func register_vehicle_visual(model: Node3D, wheel_radius: float = 0.45) -> void:
 			vehicle_wheels.append({
 				"node": node,
 				"base_rotation": node.rotation,
-				"front": node_name.contains("front") or node_name.contains("_fl") or node_name.contains("_fr")
+				"front": node_name.contains("front") or node_name.contains("_fl") or node_name.contains("_fr"),
+				"spin": 0.0
 			})
 
 func configure_vehicle_bounds(size: Vector3) -> void:
@@ -97,14 +98,17 @@ func _spin_wheels(delta: float, signed_speed: float) -> void:
 	if vehicle_wheels.is_empty():
 		return
 	var angle := signed_speed * delta / vehicle_wheel_radius
-	for wheel_info in vehicle_wheels:
+	for index in range(vehicle_wheels.size()):
+		var wheel_info: Dictionary = vehicle_wheels[index]
 		var wheel := wheel_info["node"] as Node3D
 		if not is_instance_valid(wheel):
 			continue
+		wheel_info["spin"] = float(wheel_info["spin"]) + angle
+		vehicle_wheels[index] = wheel_info
 		wheel.rotation = wheel_info["base_rotation"]
 		if bool(wheel_info["front"]):
 			wheel.rotate_object_local(Vector3.UP, -mobile_steer * 0.30 if is_player_driven else 0.0)
-		wheel.rotate_object_local(Vector3.RIGHT, angle)
+		wheel.rotate_object_local(Vector3.RIGHT, float(wheel_info["spin"]))
 
 func _update_vehicle_visual(delta: float) -> void:
 	if vehicle_visual == null or not is_instance_valid(vehicle_visual):
