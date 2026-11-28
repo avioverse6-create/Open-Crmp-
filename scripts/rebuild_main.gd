@@ -326,6 +326,9 @@ func _setup_mobile_hud() -> void:
 	interaction_button.pressed.connect(_on_interact_pressed)
 	interaction_button.visible = false
 
+	var character_button := _make_round_button(root, "♙", Vector2(22.0, 22.0), Vector2(54.0, 54.0), Control.PRESET_TOP_LEFT)
+	character_button.pressed.connect(_on_character_pressed)
+
 	var gas := _make_round_button(root, "▲", Vector2(-196.0, -174.0), Vector2(68.0, 68.0), Control.PRESET_BOTTOM_RIGHT)
 	var brake := _make_round_button(root, "▼", Vector2(-276.0, -92.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
 	var left := _make_round_button(root, "◀", Vector2(-116.0, -94.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
@@ -390,6 +393,10 @@ func _make_round_button(parent: Control, glyph: String, offset: Vector2, dimensi
 func _on_stick_changed(value: Vector2) -> void:
 	if player != null:
 		player.call("set_mobile_input", value)
+
+func _on_character_pressed() -> void:
+	if player != null:
+		player.call("cycle_character")
 
 func _on_interact_pressed() -> void:
 	if player == null or personal_car == null:
