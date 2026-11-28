@@ -154,6 +154,7 @@ func _setup_ground_and_roads() -> void:
 	_add_static_plane("WorldGround", Vector3(0.0, -0.22, 0.0), Vector2(760.0, 300.0), Color(0.38, 0.43, 0.28), null)
 	_add_static_plane("MainRoad", Vector3(0.0, -0.035, 0.0), Vector2(760.0, 10.0), Color.WHITE, ROAD_TEXTURE)
 	_add_static_plane("TownCrossRoad", Vector3(-4.0, -0.025, 0.0), Vector2(10.0, 82.0), Color.WHITE, ROAD_TEXTURE)
+	_add_static_plane("HomeDriveway", Vector3(-12.0, -0.015, -11.0), Vector2(18.0, 6.0), Color.WHITE, ROAD_TEXTURE)
 	for side in [-1.0, 1.0]:
 		_add_static_plane("TownSidewalk", Vector3(-4.0, 0.015, side * 7.1), Vector2(82.0, 2.4), Color.WHITE, SIDEWALK_TEXTURE)
 		_add_static_plane("RoadShoulder", Vector3(185.0, -0.02, side * 7.0), Vector2(380.0, 1.6), Color(0.53, 0.48, 0.35), null)
@@ -199,7 +200,7 @@ func _spawn_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector3(-1.0, 0.08, 4.0)
+	player.position = Vector3(-15.0, 0.08, -14.0)
 	add_child(player)
 
 func _spawn_personal_car() -> void:
@@ -212,9 +213,9 @@ func _spawn_personal_car() -> void:
 	personal_car.set_script(CAR_SCRIPT)
 	personal_car.speed = 0.0
 	personal_car.max_drive_speed = 38.0
-	personal_car.start_x = 3.0
+	personal_car.start_x = -10.0
 	personal_car.end_x = 700.0
-	personal_car.lane_z = 4.0
+	personal_car.lane_z = -13.0
 	personal_car.direction = 1.0
 	add_child(personal_car)
 	var scene := load(vehicle_path) as PackedScene
