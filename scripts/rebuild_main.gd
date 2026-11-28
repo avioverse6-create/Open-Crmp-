@@ -460,6 +460,8 @@ func _make_round_button(parent: Control, icon_path: String, offset: Vector2, dim
 	var button := Button.new()
 	button.text = ""
 	button.icon = load(icon_path) as Texture2D
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.size = dimensions
 	button.position = offset
 	button.set_anchors_preset(preset)
