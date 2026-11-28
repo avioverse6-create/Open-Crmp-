@@ -84,7 +84,7 @@ const GRASS_PROP = preload("res://assets/models/nature/grass.glb")
 const BUSH_PROP = preload("res://assets/models/nature/bush.glb")
 const TREE_PROP = preload("res://assets/models/ipe_amarelo.glb")
 const ROAD_TEXTURE = preload("res://assets/textures/asphalt.svg")
-const GRASS_TEXTURE = preload("res://assets/textures/game/grass_128.png")
+const GRASS_TEXTURE = preload("res://assets/textures/game/grass_tile.svg")
 const SIDEWALK_TEXTURE = preload("res://assets/textures/concrete.svg")
 
 var player: CharacterBody3D
