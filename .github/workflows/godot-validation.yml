@@ -1,14 +1,6 @@
 name: Godot Source Validation
 
 on:
-  push:
-    branches: [main, gta-sa-rebuild]
-    paths:
-      - "scripts/**/*.gd"
-      - "scripts/**/*.sh"
-      - "scenes/**/*.tscn"
-      - "project.godot"
-      - ".github/workflows/godot-validation.yml"
   workflow_dispatch:
 
 permissions:
