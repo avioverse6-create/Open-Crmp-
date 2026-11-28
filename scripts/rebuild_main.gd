@@ -631,8 +631,12 @@ func _make_hill(at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D
 			var b := a + 1
 			var c := a + GRID_X + 1
 			var d := c + 1
-			st.add_index(a); st.add_index(c); st.add_index(b)
-			st.add_index(b); st.add_index(c); st.add_index(d)
+			st.add_index(a)
+			st.add_index(c)
+			st.add_index(b)
+			st.add_index(b)
+			st.add_index(c)
+			st.add_index(d)
 	st.generate_normals()
 	hill.mesh = st.commit()
 	hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
