@@ -929,7 +929,7 @@ func _toggle_4_3_mode() -> void:
 	# This is actual image stretching, not camera zoom or a wider FOV.
 	var window := get_window()
 	if _screen_mode_4_3:
-		window.content_scale_size = Vector2i(960, 720)
+		window.content_scale_size = Vector2i(1440, 1080)
 		window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	else:
