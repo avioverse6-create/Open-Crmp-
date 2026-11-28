@@ -62,10 +62,18 @@ func bind(character_root: Node) -> void:
 
 	var library := AnimationLibrary.new()
 	for full_name in source_player.get_animation_list():
-		var animation_name := String(full_name)
-		if animation_name.contains("/"):
-			animation_name = animation_name.get_slice("/", 1)
-		if animation_name != "idle" and animation_name != "walk" and animation_name != "run":
+		var source_name := String(full_name)
+		if source_name.contains("/"):
+			source_name = source_name.get_slice("/", 1)
+		var normalized_name := source_name.to_lower()
+		var animation_name := ""
+		if normalized_name.contains("idle"):
+			animation_name = "idle"
+		elif normalized_name.contains("walk") or normalized_name.contains("strafe") or normalized_name.contains("side"):
+			animation_name = "walk"
+		elif normalized_name.contains("run"):
+			animation_name = "run"
+		if animation_name.is_empty():
 			continue
 		var source_animation := source_player.get_animation(full_name)
 		if source_animation == null:
@@ -74,8 +82,15 @@ func bind(character_root: Node) -> void:
 		copied.loop_mode = Animation.LOOP_LINEAR
 		for track_index in range(copied.get_track_count()):
 			var track_path := String(copied.track_get_path(track_index))
-			track_path = track_path.replace(String(source_skeleton_path), String(target_skeleton_path))
+			if track_path.contains(String(source_skeleton_path)):
+				track_path = track_path.replace(String(source_skeleton_path), String(target_skeleton_path))
+			elif track_path.contains(String(source_skeleton.name)):
+				var subname_at := track_path.find(":")
+				if subname_at >= 0:
+					track_path = String(target_skeleton_path) + track_path.substr(subname_at)
 			copied.track_set_path(track_index, NodePath(track_path))
+		if library.has_animation(animation_name):
+			continue
 		library.add_animation(animation_name, copied)
 
 	source_instance.free()
