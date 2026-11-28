@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-const PlayerModel: PackedScene = preload("res://assets/models/people/citizen_bryce.glb")
+const PLAYER_MODELS: Array[PackedScene] = [preload("res://assets/models/people/citizen_bryce.glb"), preload("res://assets/models/people/citizen_remy.glb"), preload("res://assets/models/people/citizen_shannon.glb"), preload("res://assets/models/people/citizen_sophie.glb")]
 const FootstepSounds: Array[AudioStream] = [
 	preload("res://assets/audio/footsteps/01-footstep.ogg"),
 	preload("res://assets/audio/footsteps/02-footstep.ogg"),
@@ -21,6 +21,7 @@ var active_vehicle: Node3D = null
 var saved_collision_layer: int = 1
 var saved_collision_mask: int = 1
 var visual_root: Node3D
+var character_index := 0
 var humanoid_animator
 var in_water := false
 const WATER_SURFACE_Y := 0.025
@@ -52,10 +53,7 @@ func _ready() -> void:
 	visual_root.name = "CharacterVisual"
 	visual_root.rotation.y = PI
 	add_child(visual_root)
-	var character := PlayerModel.instantiate() as Node3D
-	visual_root.add_child(character)
-	humanoid_animator = preload("res://scripts/humanoid_animator.gd").new()
-	humanoid_animator.bind(character)
+	_create_selected_character()
 	footstep_player = AudioStreamPlayer3D.new()
 	footstep_player.name = "FootstepAudio"
 	footstep_player.position = Vector3(0, 0.12, 0)
@@ -80,6 +78,24 @@ func _ready() -> void:
 	camera.fov = 70.0
 	camera.current = true
 	camera_pivot.add_child(camera)
+
+func cycle_character() -> int:
+	character_index = (character_index + 1) % PLAYER_MODELS.size()
+	_create_selected_character()
+	return character_index
+
+func _create_selected_character() -> void:
+	if visual_root == null:
+		return
+	for child in visual_root.get_children():
+		child.queue_free()
+	var character := PLAYER_MODELS[character_index].instantiate() as Node3D
+	if character == null:
+		push_error("Selected character model could not be instantiated.")
+		return
+	visual_root.add_child(character)
+	humanoid_animator = preload("res://scripts/humanoid_animator.gd").new()
+	humanoid_animator.bind(character)
 
 func set_mobile_input(value: Vector2) -> void:
 	mobile_input_vector = value.limit_length(1.0)
