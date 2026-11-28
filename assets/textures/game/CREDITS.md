@@ -18,3 +18,11 @@ The runtime world surfaces use downloaded, existing CC0 texture assets. No new t
 `scripts/download_game_textures.sh` downloads only the diffuse maps used by the world and downsamples them to a maximum dimension of 512 pixels before import. The project enables Godot VRAM texture compression for mobile targets and uses mipmapped linear filtering.
 
 The existing SVG files remain as local-editor fallbacks only when the CC0 downloads have not been fetched. They are not the intended runtime texture set.
+
+
+## Additional world texture set (2026-11)
+
+- Road surface: **Asphalt Road Texture Free** by ForKotLow, CC0, OpenGameArt: https://opengameart.org/content/asphalt-road-texture-free
+- Desert ground: **Simple Seamless tiles of dirt and sand** by LuminousDragonGames, Sand1 tile, CC0, OpenGameArt: https://opengameart.org/content/simple-seamless-tiles-of-dirt-and-sand
+
+The build pipeline resizes the source diffuse maps to a maximum of 1024 px and stores optimized JPEG copies for Android. The original source files remain credited to their authors.
