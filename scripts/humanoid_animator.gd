@@ -7,9 +7,10 @@ const ANIMATED_BONES := [
 	"mixamorigLeftUpLeg", "mixamorigRightUpLeg",
 	"mixamorigLeftLeg", "mixamorigRightLeg",
 	"mixamorigLeftFoot", "mixamorigRightFoot",
-	"mixamorigSpine", "mixamorigSpine1", "mixamorigNeck", "mixamorigHead",
+	"mixamorigHips", "mixamorigSpine", "mixamorigSpine1", "mixamorigNeck", "mixamorigHead",
 	"mixamorigLeftArm", "mixamorigRightArm",
-	"mixamorigLeftForeArm", "mixamorigRightForeArm"
+	"mixamorigLeftForeArm", "mixamorigRightForeArm",
+	"mixamorigLeftHand", "mixamorigRightHand"
 ]
 
 var _animation_player: AnimationPlayer
@@ -63,7 +64,8 @@ func _load_and_retarget_clips(character_root: Node) -> void:
 		var players := source.find_children("*", "AnimationPlayer", true, false)
 		var skeletons := source.find_children("*", "Skeleton3D", true, false)
 		if players.is_empty() or skeletons.is_empty():
-			push_warning("HumanoidAnimator: Mixamo source has no AnimationPlayer or Skeleton3D.")
+			# The bundled GLB is a model-only placeholder on some imports.
+			# Keep the character animated with the full procedural rig below.
 			source.free()
 			return
 		var source_player := players[0] as AnimationPlayer
@@ -153,6 +155,7 @@ func _apply_procedural_legs(moving: bool, running: bool) -> void:
 	var swing := sin(_phase) * (0.78 if running else 0.48) if moving else 0.0
 	var left_knee := maxf(0.0, -sin(_phase)) * (0.92 if running else 0.58) if moving else 0.0
 	var right_knee := maxf(0.0, sin(_phase)) * (0.92 if running else 0.58) if moving else 0.0
+	_set_bone("mixamorigHips", swing * 0.035, Vector3.UP)
 	_set_bone("mixamorigLeftUpLeg", swing, Vector3.RIGHT)
 	_set_bone("mixamorigRightUpLeg", -swing, Vector3.RIGHT)
 	_set_bone("mixamorigLeftLeg", left_knee, Vector3.RIGHT)
@@ -160,22 +163,26 @@ func _apply_procedural_legs(moving: bool, running: bool) -> void:
 	_set_bone("mixamorigLeftFoot", -left_knee * 0.38, Vector3.RIGHT)
 	_set_bone("mixamorigRightFoot", -right_knee * 0.38, Vector3.RIGHT)
 	var lean := 0.055 if moving and running else (0.025 if moving else 0.0)
-	_set_bone("mixamorigSpine", lean, Vector3.RIGHT)
+	var breathing := sin(_phase * 0.42) * 0.012 if not moving else 0.0
+	_set_bone("mixamorigSpine", lean + breathing, Vector3.RIGHT)
 	_set_bone("mixamorigSpine1", swing * 0.05, Vector3.UP)
 	_set_bone("mixamorigNeck", -lean * 0.4, Vector3.RIGHT)
 	_set_bone("mixamorigHead", -lean * 0.25, Vector3.RIGHT)
 
 func _apply_arm_motion(moving: bool, running: bool) -> void:
-	var amplitude := 0.70 if running else 0.50
+	var amplitude := 0.52 if running else 0.38
 	var swing := sin(_phase) * amplitude if moving else 0.0
-	var left_elbow := 0.16 + maxf(0.0, -sin(_phase)) * 0.22 if moving else 0.12
-	var right_elbow := 0.16 + maxf(0.0, sin(_phase)) * 0.22 if moving else 0.12
-	# Reset to the bind pose every frame, then apply a controlled gait.
-	# This avoids cumulative quaternion drift and overrides broken imported arm tracks.
-	_set_bone("mixamorigLeftArm", swing, Vector3.FORWARD)
-	_set_bone("mixamorigRightArm", -swing, Vector3.FORWARD)
+	var left_elbow := 0.28 + maxf(0.0, -sin(_phase)) * 0.24 if moving else 0.24
+	var right_elbow := 0.28 + maxf(0.0, sin(_phase)) * 0.24 if moving else 0.24
+	# Mixamo citizen models are authored in a T-pose. Lower both upper arms
+	# into a natural resting position, then swing them opposite the legs.
+	# Reset from bind pose each frame to prevent quaternion drift.
+	_set_bone("mixamorigLeftArm", 0.92 + swing, Vector3.FORWARD)
+	_set_bone("mixamorigRightArm", -0.92 - swing, Vector3.FORWARD)
 	_set_bone("mixamorigLeftForeArm", left_elbow, Vector3.RIGHT)
 	_set_bone("mixamorigRightForeArm", right_elbow, Vector3.RIGHT)
+	_set_bone("mixamorigLeftHand", -0.06, Vector3.RIGHT)
+	_set_bone("mixamorigRightHand", -0.06, Vector3.RIGHT)
 
 func _set_bone(name: String, angle: float, axis: Vector3) -> void:
 	if not _base_poses.has(name):
