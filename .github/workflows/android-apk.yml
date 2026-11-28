@@ -66,7 +66,6 @@ jobs:
           cp "$first_wav" assets/audio/car_engine_loop.wav
           curl -fsSL https://opengameart.org/sites/default/files/engine_start_up_01.wav -o assets/audio/car_start.wav
           curl -fsSL "https://opengameart.org/sites/default/files/city_ambience_-_traffic_-_street_-_cars_and_tram.mp3" -o assets/audio/city_traffic.mp3
-          curl -fsSL https://opengameart.org/sites/default/files/crowd_-_mall_ambience.mp3 -o assets/audio/pedestrian_chatter.mp3
           mkdir -p assets/audio/footsteps
           for pair in "01-footstep_0.ogg:01-footstep.ogg" "02-footstep.ogg:02-footstep.ogg" "03-footstep.ogg:03-footstep.ogg" "04-footstep.ogg:04-footstep.ogg" "05-footstep.ogg:05-footstep.ogg" "06-footstep.ogg:06-footstep.ogg"; do
             source_name="${pair%%:*}"
@@ -167,7 +166,6 @@ jobs:
             assets/models/vinish_city/traffic-signal.glb
             assets/models/vinish_city/fire-hydrant.glb
             assets/audio/menu_urban.mp3
-            assets/audio/pedestrian_chatter.mp3
             assets/audio/footsteps/01-footstep.ogg
             assets/audio/footsteps/02-footstep.ogg
             assets/audio/footsteps/03-footstep.ogg
