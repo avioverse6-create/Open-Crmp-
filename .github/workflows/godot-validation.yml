@@ -35,28 +35,6 @@ jobs:
             test -s "assets/audio/footsteps/${target_name}"
           done
 
-      - name: Download compact CC0 game textures (128px)
-        run: |
-          mkdir -p /tmp/tiny-textures assets/textures/game
-          curl -fsSL --retry 3 --connect-timeout 20 "https://opengameart.org/sites/default/files/sbs_-_tiny_texture_pack_-_128x128.zip" -o /tmp/tiny-textures.zip
-          unzip -oq /tmp/tiny-textures.zip -d /tmp/tiny-textures
-          find_texture() {
-            pattern="$1"
-            found="$(find /tmp/tiny-textures -type f -iname '*.png' | grep -Ei "$pattern" | head -n 1 || true)"
-            if [ -z "$found" ]; then
-              echo "Required 128px game texture not found: $pattern" >&2
-              find /tmp/tiny-textures -type f | head -n 40
-              exit 1
-            fi
-            echo "$found"
-          }
-          grass="$(find_texture 'grass.*128|128.*grass')"
-          brick="$(find_texture 'brick.*128|128.*brick')"
-          roof="$(find_texture 'roof.*128|128.*roof')"
-          cp "$grass" assets/textures/game/grass_128.png
-          cp "$brick" assets/textures/game/brick_128.png
-          cp "$roof" assets/textures/game/roof_128.png
-          ls -lh assets/textures/game
       - name: Download real recorded city and vehicle audio
         run: |
           mkdir -p assets/audio
