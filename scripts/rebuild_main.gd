@@ -212,12 +212,41 @@ func _setup_sky_and_sun() -> void:
 			pole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(pole)
 
+			# Short cantilever arm and a visible warm lamp head make the light source readable.
+			var arm := MeshInstance3D.new()
+			arm.name = "StreetLampArm"
+			var arm_mesh := BoxMesh.new()
+			arm_mesh.size = Vector3(0.13, 0.13, 1.85)
+			arm.mesh = arm_mesh
+			arm.position = Vector3(x, 5.02, side * 7.65)
+			var arm_material := StandardMaterial3D.new()
+			arm_material.albedo_color = Color(0.12, 0.13, 0.15)
+			arm.material_override = arm_material
+			arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(arm)
+
+			var bulb := MeshInstance3D.new()
+			bulb.name = "StreetLampBulb"
+			var bulb_mesh := SphereMesh.new()
+			bulb_mesh.radius = 0.17
+			bulb_mesh.height = 0.34
+			bulb.mesh = bulb_mesh
+			bulb.position = Vector3(x, 4.91, side * 6.82)
+			var bulb_material := StandardMaterial3D.new()
+			bulb_material.albedo_color = Color(1.0, 0.77, 0.48)
+			bulb_material.emission_enabled = true
+			bulb_material.emission = Color(1.0, 0.58, 0.25)
+			bulb_material.emission_energy_multiplier = 1.8
+			bulb.material_override = bulb_material
+			bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(bulb)
+
 			var lamp := OmniLight3D.new()
 			lamp.name = "StreetLamp"
-			lamp.position = Vector3(x, 5.15, side * 8.5)
+			lamp.position = Vector3(x, 4.9, side * 6.82)
 			lamp.light_color = Color(1.0, 0.72, 0.42)
 			lamp.light_energy = 0.65
-			lamp.omni_range = 11.0
+			lamp.omni_range = 10.0
 			lamp.omni_attenuation = 1.5
 			lamp.shadow_enabled = false
 			add_child(lamp)
@@ -963,9 +992,8 @@ func _toggle_4_3_mode() -> void:
 	for child in settings_panel.get_children():
 		if child is VBoxContainer:
 			for item in child.get_children():
-				if item is Button:
-					if item.text.begins_with("Включить") or item.text.begins_with("Вернуть"):
-						item.text = "Обычный формат" if _screen_mode_4_3 else "4:3 — растянуть на весь экран"
+				if item is Button and (item.text.begins_with("4:3") or item.text.begins_with("Вернуть")):
+					item.text = "Вернуть 16:9" if _screen_mode_4_3 else "4:3 — растянуть на весь экран"
 
 func _append_chat_message(sender: String, message: String, tint: Color) -> void:
 	if chat_log == null:
