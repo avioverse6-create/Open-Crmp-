@@ -84,6 +84,7 @@ const GRASS_PROP = preload("res://assets/models/nature/grass.glb")
 const BUSH_PROP = preload("res://assets/models/nature/bush.glb")
 const TREE_PROP = preload("res://assets/models/ipe_amarelo.glb")
 const ROAD_TEXTURE = preload("res://assets/textures/asphalt.svg")
+const GRASS_TEXTURE = preload("res://assets/textures/game/grass_128.png")
 const SIDEWALK_TEXTURE = preload("res://assets/textures/concrete.svg")
 
 var player: CharacterBody3D
@@ -151,7 +152,7 @@ func _setup_sky_and_sun() -> void:
 	add_child(sun)
 
 func _setup_ground_and_roads() -> void:
-	_add_static_plane("WorldGround", Vector3(0.0, -0.22, 0.0), Vector2(760.0, 300.0), Color(0.38, 0.43, 0.28), null)
+	_add_static_plane("WorldGround", Vector3(0.0, -0.22, 0.0), Vector2(760.0, 300.0), Color.WHITE, GRASS_TEXTURE)
 	_add_static_plane("MainRoad", Vector3(0.0, -0.035, 0.0), Vector2(760.0, 10.0), Color.WHITE, ROAD_TEXTURE)
 	_add_static_plane("TownCrossRoad", Vector3(-4.0, -0.025, 0.0), Vector2(10.0, 82.0), Color.WHITE, ROAD_TEXTURE)
 	_add_static_plane("HomeDriveway", Vector3(-12.0, -0.015, -11.0), Vector2(18.0, 6.0), Color.WHITE, ROAD_TEXTURE)
