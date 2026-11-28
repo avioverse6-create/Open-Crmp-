@@ -1,9 +1,10 @@
 name: Android debug APK
 
 on:
-  # APK exports are manual only. Code commits should not interrupt development
-  # with an unnecessary Android build; run this workflow when a test APK is requested.
   workflow_dispatch:
+  push:
+    branches:
+      - gta-sa-rebuild
 
 permissions:
   contents: read
