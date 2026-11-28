@@ -118,7 +118,7 @@ func _process(_delta: float) -> void:
 			speed_label.set_speed(float(personal_car.get("speed_kmh")) if personal_car != null else 0.0)
 	if interaction_button != null and personal_car != null:
 		interaction_button.visible = driving or player.global_position.distance_to(personal_car.global_position) < 5.2
-		interaction_button.text = "↗" if not driving else "⇱"
+		interaction_button.icon = load("res://assets/ui/icons/exit-car.svg" if driving else "res://assets/ui/icons/enter-car.svg") as Texture2D
 	if driving != _last_driving_state:
 		_last_driving_state = driving
 		_update_drive_ui()
@@ -366,22 +366,22 @@ func _setup_mobile_hud() -> void:
 	stick.changed.connect(_on_stick_changed)
 	root.add_child(stick)
 
-	var jump := _make_round_button(root, "↑", Vector2(-104.0, -112.0), Vector2(72.0, 72.0), Control.PRESET_BOTTOM_RIGHT)
+	var jump := _make_round_button(root, "res://assets/ui/icons/jump.svg", Vector2(-104.0, -112.0), Vector2(72.0, 72.0), Control.PRESET_BOTTOM_RIGHT)
 	jump.pressed.connect(func(): player.set("mobile_jump_requested", true))
-	var run := _make_round_button(root, "»", Vector2(-188.0, -82.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
+	var run := _make_round_button(root, "res://assets/ui/icons/run.svg", Vector2(-188.0, -82.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
 	run.button_down.connect(func(): player.set("mobile_run", true))
 	run.button_up.connect(func(): player.set("mobile_run", false))
-	interaction_button = _make_round_button(root, "↗", Vector2(-28.0, -202.0), Vector2(66.0, 66.0), Control.PRESET_BOTTOM_RIGHT)
+	interaction_button = _make_round_button(root, "res://assets/ui/icons/enter-car.svg", Vector2(-28.0, -202.0), Vector2(66.0, 66.0), Control.PRESET_BOTTOM_RIGHT)
 	interaction_button.pressed.connect(_on_interact_pressed)
 	interaction_button.visible = false
 
-	var character_button := _make_round_button(root, "♙", Vector2(22.0, 22.0), Vector2(54.0, 54.0), Control.PRESET_TOP_LEFT)
+	var character_button := _make_round_button(root, "res://assets/ui/icons/person.svg", Vector2(22.0, 22.0), Vector2(54.0, 54.0), Control.PRESET_TOP_LEFT)
 	character_button.pressed.connect(_on_character_pressed)
 
-	var gas := _make_round_button(root, "▲", Vector2(-196.0, -174.0), Vector2(68.0, 68.0), Control.PRESET_BOTTOM_RIGHT)
-	var brake := _make_round_button(root, "▼", Vector2(-276.0, -92.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
-	var left := _make_round_button(root, "◀", Vector2(-116.0, -94.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
-	var right := _make_round_button(root, "▶", Vector2(-42.0, -94.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
+	var gas := _make_round_button(root, "res://assets/ui/icons/accelerate.svg", Vector2(-196.0, -174.0), Vector2(68.0, 68.0), Control.PRESET_BOTTOM_RIGHT)
+	var brake := _make_round_button(root, "res://assets/ui/icons/brake.svg", Vector2(-276.0, -92.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
+	var left := _make_round_button(root, "res://assets/ui/icons/steer-left.svg", Vector2(-116.0, -94.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
+	var right := _make_round_button(root, "res://assets/ui/icons/steer-right.svg", Vector2(-42.0, -94.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
 	gas.button_down.connect(func(): _car_throttle(1.0))
 	gas.button_up.connect(func(): _car_throttle(0.0))
 	brake.button_down.connect(func(): _car_brake(true))
@@ -412,9 +412,11 @@ func _setup_mobile_hud() -> void:
 	camera_zoom_slider.value_changed.connect(func(value: float): player.call("set_camera_distance", value))
 	root.add_child(camera_zoom_slider)
 
-func _make_round_button(parent: Control, glyph: String, offset: Vector2, dimensions: Vector2, preset: int) -> Button:
+func _make_round_button(parent: Control, icon_path: String, offset: Vector2, dimensions: Vector2, preset: int) -> Button:
 	var button := Button.new()
-	button.text = glyph
+	button.text = ""
+	button.icon = load(icon_path) as Texture2D
+	button.icon_max_width = 32
 	button.size = dimensions
 	button.position = offset
 	button.set_anchors_preset(preset)
