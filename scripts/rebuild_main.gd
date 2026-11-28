@@ -161,42 +161,66 @@ func _load_texture_with_fallback(primary_path: String, fallback_path: String) ->
 	return load(fallback_path) as Texture2D
 
 func _setup_sky_and_sun() -> void:
+	# Night environment: deep blue-black sky, moonlight and restrained ambient fill.
 	var world := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var hdri_path := "res://assets/sky/cloudy_day_1k.hdr"
-	if ResourceLoader.exists(hdri_path):
-		var panorama := PanoramaSkyMaterial.new()
-		panorama.panorama = load(hdri_path) as Texture2D
-		panorama.energy_multiplier = 1.12
-		sky.sky_material = panorama
-	else:
-		var sky_material := ProceduralSkyMaterial.new()
-		sky_material.sky_top_color = Color(0.20, 0.43, 0.72)
-		sky_material.sky_horizon_color = Color(0.91, 0.73, 0.52)
-		sky_material.ground_bottom_color = Color(0.34, 0.25, 0.16)
-		sky_material.ground_horizon_color = Color(0.76, 0.60, 0.40)
-		sky_material.sun_angle_max = 12.0
-		sky.sky_material = sky_material
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.008, 0.014, 0.035)
+	sky_material.sky_horizon_color = Color(0.055, 0.075, 0.12)
+	sky_material.ground_bottom_color = Color(0.012, 0.016, 0.024)
+	sky_material.ground_horizon_color = Color(0.035, 0.043, 0.060)
+	sky_material.sun_angle_max = 0.0
+	sky.sky_material = sky_material
 	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.92
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.19, 0.23, 0.34)
+	environment.ambient_light_energy = 0.28
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.tonemap_exposure = 1.05
+	environment.tonemap_exposure = 0.82
 	environment.fog_enabled = true
-	environment.fog_light_color = Color(0.78, 0.68, 0.54)
-	environment.fog_density = 0.00072
-	environment.fog_sky_affect = 0.35
+	environment.fog_light_color = Color(0.055, 0.067, 0.095)
+	environment.fog_density = 0.00055
+	environment.fog_sky_affect = 0.55
 	world.environment = environment
 	add_child(world)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-39.0, -28.0, 0.0)
-	sun.light_color = Color(1.0, 0.91, 0.78)
-	sun.light_energy = 1.32
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 82.0
-	add_child(sun)
+
+	# Cool moonlight preserves readable silhouettes without washing out the night.
+	var moon := DirectionalLight3D.new()
+	moon.name = "MoonLight"
+	moon.rotation_degrees = Vector3(-34.0, -42.0, 0.0)
+	moon.light_color = Color(0.48, 0.57, 0.82)
+	moon.light_energy = 0.34
+	moon.shadow_enabled = true
+	moon.directional_shadow_max_distance = 70.0
+	add_child(moon)
+
+	# Low-cost warm road lights along the settlement streets.
+	for x in [-52.0, -28.0, -4.0, 20.0, 44.0, 68.0]:
+		for side in [-1.0, 1.0]:
+			var pole := MeshInstance3D.new()
+			var pole_mesh := CylinderMesh.new()
+			pole_mesh.top_radius = 0.055
+			pole_mesh.bottom_radius = 0.075
+			pole_mesh.height = 5.2
+			pole.mesh = pole_mesh
+			pole.position = Vector3(x, 2.6, side * 8.5)
+			var pole_mat := StandardMaterial3D.new()
+			pole_mat.albedo_color = Color(0.12, 0.13, 0.15)
+			pole.material_override = pole_mat
+			pole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(pole)
+
+			var lamp := OmniLight3D.new()
+			lamp.name = "StreetLamp"
+			lamp.position = Vector3(x, 5.15, side * 8.5)
+			lamp.light_color = Color(1.0, 0.72, 0.42)
+			lamp.light_energy = 0.65
+			lamp.omni_range = 11.0
+			lamp.omni_attenuation = 1.5
+			lamp.shadow_enabled = false
+			add_child(lamp)
 
 func _setup_ground_and_roads() -> void:
 	_add_static_plane("WorldGround", Vector3(180.0, -0.22, 0.0), Vector2(1000.0, 300.0), Color(0.78, 0.68, 0.50), DESERT_TEXTURE)
