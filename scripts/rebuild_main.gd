@@ -495,6 +495,7 @@ func _spawn_personal_car() -> void:
 	var fitted_size := _fit_vehicle_visual(car_model, 4.65)
 	personal_car.call("configure_vehicle_bounds", fitted_size)
 	personal_car.call("register_vehicle_visual", car_model, 0.38)
+	_add_personal_car_headlights(personal_car)
 
 
 func _spawn_traffic_cars() -> void:
@@ -530,6 +531,20 @@ func _spawn_traffic_car(vehicle_scene: PackedScene, start_x: float, lane_z: floa
 	var fitted_size := _fit_vehicle_visual(visual, 4.65)
 	traffic_car.call("configure_vehicle_bounds", fitted_size)
 	traffic_car.call("register_vehicle_visual", visual, 0.38)
+
+func _add_personal_car_headlights(vehicle: Node3D) -> void:
+	# Two forward-facing low-beam spots, aligned to the sedan's local -Z direction.
+	for side in [-1.0, 1.0]:
+		var headlight := SpotLight3D.new()
+		headlight.name = "LowBeamHeadlight"
+		headlight.position = Vector3(side * 0.62, 0.58, -1.82)
+		headlight.rotation_degrees.x = -4.0
+		headlight.light_color = Color(1.0, 0.88, 0.70)
+		headlight.light_energy = 2.8
+		headlight.spot_range = 34.0
+		headlight.spot_angle = 29.0
+		headlight.shadow_enabled = false
+		vehicle.add_child(headlight)
 
 func _fit_vehicle_visual(model: Node3D, target_length: float) -> Vector3:
 	# Normalize the downloaded GLB using its actual mesh bounds instead of a
