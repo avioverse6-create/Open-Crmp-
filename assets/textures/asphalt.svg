@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1024 1024">
 <defs><pattern id="aggregate" width="73" height="67" patternUnits="userSpaceOnUse"><circle cx="8" cy="13" r="2.2" fill="#9da2a0" opacity=".24"/><circle cx="34" cy="39" r="1.7" fill="#c3c4bd" opacity=".18"/><circle cx="61" cy="17" r="2.8" fill="#171c1e" opacity=".45"/><circle cx="57" cy="58" r="1.6" fill="#aeb1ad" opacity=".2"/><path d="M17 55l7 -2m25 -43l5 2" stroke="#161b1d" stroke-width="2" opacity=".35"/></pattern><linearGradient id="road" x2="0" y2="1"><stop stop-color="#424649"/><stop offset=".5" stop-color="#303538"/><stop offset="1" stop-color="#252a2d"/></linearGradient></defs>
 <rect width="1024" height="1024" fill="url(#road)"/><rect width="1024" height="1024" fill="url(#aggregate)"/>
 <g fill="none" stroke="#171c1e" stroke-width="5" opacity=".4"><path d="M90 100l-12 25 9 14 -16 29m360 90l-9 22 12 18 -8 19m320 110l-15 24 11 15 -14 28M180 760l-10 19 8 15 -12 23m600 -60l-10 16 8 12"/></g>
