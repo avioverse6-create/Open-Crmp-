@@ -85,6 +85,7 @@ const BUSH_PROP = preload("res://assets/models/nature/bush.glb")
 const TREE_PROP = preload("res://assets/models/ipe_amarelo.glb")
 const ROAD_TEXTURE = preload("res://assets/textures/asphalt.svg")
 const GRASS_TEXTURE = preload("res://assets/textures/game/grass_tile.svg")
+const DIRT_TEXTURE = preload("res://assets/textures/game/dirt_tile.svg")
 const SIDEWALK_TEXTURE = preload("res://assets/textures/concrete.svg")
 
 var player: CharacterBody3D
@@ -166,9 +167,9 @@ func _setup_ground_and_roads() -> void:
 func _build_settlement() -> void:
 	# Two short residential rows, a small store and a recognizable central junction.
 	var slots: Array[Vector3] = [
-		Vector3(-31, 0, -24), Vector3(-15, 0, -24), Vector3(5, 0, -24), Vector3(25, 0, -24),
-		Vector3(-31, 0, 24), Vector3(-15, 0, 24), Vector3(5, 0, 24), Vector3(25, 0, 24),
-		Vector3(-47, 0, -8), Vector3(42, 0, 18), Vector3(42, 0, -18)
+		Vector3(-48, 0, -25), Vector3(-30, 0, -25), Vector3(-12, 0, -25), Vector3(12, 0, -25), Vector3(30, 0, -25), Vector3(48, 0, -25),
+		Vector3(-48, 0, 25), Vector3(-30, 0, 25), Vector3(-12, 0, 25), Vector3(12, 0, 25), Vector3(30, 0, 25), Vector3(48, 0, 25),
+		Vector3(-56, 0, -5), Vector3(56, 0, 5), Vector3(56, 0, -18)
 	]
 	for i in range(slots.size()):
 		var path := BUILDING_PATHS[i % BUILDING_PATHS.size()]
@@ -189,20 +190,32 @@ func _build_settlement() -> void:
 	_spawn_optional_prop("res://assets/models/vinish_city/fire-hydrant.glb", Vector3(22.0, 0.0, 8.5), 1.0)
 
 func _build_wasteland() -> void:
-	# Long open drive with a sequence of distant ridges, rock-colored terrain forms and roadside props.
-	for i in range(9):
-		var x := 85.0 + float(i) * 48.0
+	# A broad dusty belt breaks up the green ground and makes the road feel outside town.
+	for x in range(62, 642, 58):
+		for side in [-1.0, 1.0]:
+			var center_x := float(x) + sin(float(x) * 0.071 + side) * 9.0
+			var center_z := side * (22.0 + fposmod(float(x) * 0.17, 13.0))
+			var patch_size := Vector2(34.0 + fposmod(float(x) * 0.31, 18.0), 13.0 + fposmod(float(x) * 0.13, 8.0))
+			_add_decorative_plane("DustyWastelandPatch", Vector3(center_x, -0.205, center_z), patch_size, DIRT_TEXTURE, Color(0.92, 0.87, 0.75))
+			# Sparse scrub clusters are deliberately spaced to keep draw calls and overdraw low.
+			if x % 116 == 62:
+				_spawn_prop(BUSH_PROP, Vector3(center_x - 8.0, 0.0, center_z + side * 4.0), 0.58)
+				_spawn_prop(GRASS_PROP, Vector3(center_x + 7.0, 0.0, center_z - side * 3.0), 0.62)
+			if x % 174 == 62:
+				_spawn_prop(BUSH_PROP, Vector3(center_x + 13.0, 0.0, center_z + side * 7.0), 0.48)
+	# Layered, smooth ridgelines create a long horizon rather than a flat green plane.
+	for i in range(11):
+		var x := 82.0 + float(i) * 51.0
 		var ridge_a := _make_hill(Vector3(x, -1.0, -82.0), Vector3(48.0, 23.0 + float(i % 3) * 7.0, 38.0), Color(0.43, 0.39, 0.29))
 		ridge_a.name = "DistantRidgeNorth"
 		var ridge_b := _make_hill(Vector3(x + 18.0, -1.0, 82.0), Vector3(56.0, 29.0 + float(i % 4) * 5.0, 42.0), Color(0.48, 0.42, 0.30))
 		ridge_b.name = "DistantRidgeSouth"
-		if i % 2 == 0:
-			_spawn_prop(BUSH_PROP, Vector3(x, 0.0, -18.0), 0.7)
-			_spawn_prop(GRASS_PROP, Vector3(x + 10.0, 0.0, 17.0), 0.85)
-	# Low-detail distant mountains use smooth meshes and are placed beyond the road visibility band.
-	for i in range(5):
-		_make_hill(Vector3(115.0 + i * 82.0, -5.0, -138.0), Vector3(72.0, 48.0, 45.0), Color(0.39, 0.38, 0.33))
-		_make_hill(Vector3(130.0 + i * 78.0, -5.0, 138.0), Vector3(76.0, 53.0, 48.0), Color(0.42, 0.39, 0.31))
+	# A few very distant silhouettes close the horizon on both sides of the route.
+	for i in range(6):
+		_make_hill(Vector3(105.0 + i * 92.0, -5.0, -138.0), Vector3(72.0, 48.0, 45.0), Color(0.39, 0.38, 0.33))
+		_make_hill(Vector3(120.0 + i * 88.0, -5.0, 138.0), Vector3(76.0, 53.0, 48.0), Color(0.42, 0.39, 0.31))
+	# A highway sign is a recognizable landmark at the transition out of town.
+	_spawn_optional_prop("res://assets/models/city/roads/sign-highway.glb", Vector3(61.0, 0.0, -8.0), 0.85)
 
 func _spawn_player() -> void:
 	player = CharacterBody3D.new()
@@ -318,6 +331,7 @@ func _spawn_optional_prop(path: String, at: Vector3, model_scale: float) -> void
 	if instance == null:
 		return
 	_strip_empty_mesh_instances(instance)
+	_disable_mesh_shadows(instance)
 	instance.position = at
 	instance.scale = Vector3.ONE * model_scale
 	add_child(instance)
@@ -336,6 +350,23 @@ func _disable_mesh_shadows(root: Node) -> void:
 		if child is GeometryInstance3D:
 			(child as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_disable_mesh_shadows(child)
+
+func _add_decorative_plane(label: String, at: Vector3, dimensions: Vector2, texture: Texture2D, tint: Color) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = label
+	var plane := PlaneMesh.new()
+	plane.size = dimensions
+	mesh_instance.mesh = plane
+	mesh_instance.position = at
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.albedo_texture = texture
+	material.uv1_scale = Vector3(dimensions.x / 8.0, dimensions.y / 8.0, 1.0)
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	material.roughness = 1.0
+	mesh_instance.material_override = material
+	add_child(mesh_instance)
 
 func _add_static_plane(label: String, at: Vector3, dimensions: Vector2, tint: Color, texture: Texture2D) -> void:
 	var body := StaticBody3D.new()
