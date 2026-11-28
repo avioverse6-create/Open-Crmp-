@@ -118,7 +118,6 @@ func _process(_delta: float) -> void:
 			speed_label.set_speed(float(personal_car.get("speed_kmh")) if personal_car != null else 0.0)
 	if interaction_button != null and personal_car != null:
 		interaction_button.visible = driving or player.global_position.distance_to(personal_car.global_position) < 5.2
-		interaction_button.icon = load("res://assets/ui/icons/exit-car.svg" if driving else "res://assets/ui/icons/enter-car.svg") as Texture2D
 	if driving != _last_driving_state:
 		_last_driving_state = driving
 		_update_drive_ui()
@@ -461,6 +460,8 @@ func _update_interaction_state() -> void:
 
 func _update_drive_ui() -> void:
 	var driving := player != null and player.get("active_vehicle") != null
+	if interaction_button != null:
+		interaction_button.icon = load("res://assets/ui/icons/exit-car.svg" if driving else "res://assets/ui/icons/enter-car.svg") as Texture2D
 	for button in drive_buttons:
 		button.visible = driving
 	if stick != null:
