@@ -87,6 +87,7 @@ var ROAD_TEXTURE: Texture2D
 var GRASS_TEXTURE: Texture2D
 var DIRT_TEXTURE: Texture2D
 var SIDEWALK_TEXTURE: Texture2D
+var DESERT_TEXTURE: Texture2D
 
 var player: CharacterBody3D
 var personal_car: CharacterBody3D
@@ -97,6 +98,17 @@ var interaction_button: Button
 var drive_buttons: Array[Button] = []
 var car_model: Node3D
 var camera_zoom_slider: HSlider
+var hud_root: Control
+var on_foot_buttons: Array[Control] = []
+var settings_panel: PanelContainer
+var chat_panel: PanelContainer
+var chat_log: RichTextLabel
+var chat_input: LineEdit
+var settings_button: Button
+var chat_button: Button
+var _chat_feed_timer := 18.0
+var _chat_feed_index := 0
+var _screen_mode_4_3 := false
 var _last_driving_state := false
 
 func _ready() -> void:
@@ -109,12 +121,17 @@ func _ready() -> void:
 	_spawn_personal_car()
 	_spawn_traffic_cars()
 	_setup_mobile_hud()
+	_setup_game_overlays()
 	_update_interaction_state()
 
 func _process(_delta: float) -> void:
 	if player == null:
 		return
 	var driving := player.get("active_vehicle") != null
+	_chat_feed_timer -= _delta
+	if _chat_feed_timer <= 0.0:
+		_publish_world_bulletin()
+		_chat_feed_timer = 24.0
 	if speed_label != null:
 		speed_label.visible = driving
 		if driving:
@@ -128,10 +145,13 @@ func _process(_delta: float) -> void:
 func _load_game_textures() -> void:
 	# Runtime builds download the original CC0 texture files and reduce them to
 	# mobile-friendly 512px diffuse maps before Godot imports them.
-	ROAD_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/road_asphalt.jpg", "res://assets/textures/asphalt.svg")
+	ROAD_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/road_asphalt_better.jpg", "res://assets/textures/imported/road_asphalt.jpg")
+	if ROAD_TEXTURE == null:
+		ROAD_TEXTURE = load("res://assets/textures/asphalt.svg") as Texture2D
 	GRASS_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/grass_patchy.jpg", "res://assets/textures/game/grass_tile.svg")
 	DIRT_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/dirt_ground.jpg", "res://assets/textures/game/dirt_tile.svg")
 	SIDEWALK_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/sidewalk_cobble.jpg", "res://assets/textures/concrete.svg")
+	DESERT_TEXTURE = _load_texture_with_fallback("res://assets/textures/imported/desert_sand.jpg", "res://assets/textures/imported/dirt_ground.jpg")
 
 func _load_texture_with_fallback(primary_path: String, fallback_path: String) -> Texture2D:
 	if ResourceLoader.exists(primary_path):
@@ -145,38 +165,48 @@ func _setup_sky_and_sun() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.19, 0.31, 0.48)
-	sky_material.sky_horizon_color = Color(0.76, 0.78, 0.70)
-	sky_material.ground_bottom_color = Color(0.22, 0.25, 0.19)
-	sky_material.ground_horizon_color = Color(0.63, 0.65, 0.54)
-	sky_material.sun_angle_max = 18.0
-	sky.sky_material = sky_material
+	var hdri_path := "res://assets/sky/cloudy_day_1k.hdr"
+	if ResourceLoader.exists(hdri_path):
+		var panorama := PanoramaSkyMaterial.new()
+		panorama.panorama = load(hdri_path) as Texture2D
+		panorama.energy_multiplier = 1.12
+		sky.sky_material = panorama
+	else:
+		var sky_material := ProceduralSkyMaterial.new()
+		sky_material.sky_top_color = Color(0.20, 0.43, 0.72)
+		sky_material.sky_horizon_color = Color(0.91, 0.73, 0.52)
+		sky_material.ground_bottom_color = Color(0.34, 0.25, 0.16)
+		sky_material.ground_horizon_color = Color(0.76, 0.60, 0.40)
+		sky_material.sun_angle_max = 12.0
+		sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.72
+	environment.ambient_light_energy = 0.92
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.05
 	environment.fog_enabled = true
-	environment.fog_light_color = Color(0.68, 0.72, 0.70)
-	environment.fog_density = 0.0018
+	environment.fog_light_color = Color(0.78, 0.68, 0.54)
+	environment.fog_density = 0.00072
+	environment.fog_sky_affect = 0.35
 	world.environment = environment
 	add_child(world)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-42.0, -32.0, 0.0)
-	sun.light_energy = 1.1
-	sun.shadow_enabled = false
-	sun.directional_shadow_max_distance = 90.0
+	sun.rotation_degrees = Vector3(-39.0, -28.0, 0.0)
+	sun.light_color = Color(1.0, 0.91, 0.78)
+	sun.light_energy = 1.32
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 82.0
 	add_child(sun)
 
 func _setup_ground_and_roads() -> void:
-	_add_static_plane("WorldGround", Vector3(180.0, -0.22, 0.0), Vector2(1000.0, 300.0), Color.WHITE, GRASS_TEXTURE)
+	_add_static_plane("WorldGround", Vector3(180.0, -0.22, 0.0), Vector2(1000.0, 300.0), Color(1.0, 0.96, 0.88), DESERT_TEXTURE)
 	_add_static_plane("MainRoad", Vector3(180.0, -0.035, 0.0), Vector2(900.0, 10.0), Color.WHITE, ROAD_TEXTURE)
 	_add_static_plane("TownCrossRoad", Vector3(-4.0, -0.025, 0.0), Vector2(10.0, 82.0), Color.WHITE, ROAD_TEXTURE)
 	_add_static_plane("HomeDriveway", Vector3(-12.0, -0.015, -11.0), Vector2(18.0, 6.0), Color.WHITE, ROAD_TEXTURE)
 	for side in [-1.0, 1.0]:
 		_add_static_plane("TownSidewalk", Vector3(-4.0, 0.015, side * 7.1), Vector2(82.0, 2.4), Color.WHITE, SIDEWALK_TEXTURE)
-		_add_static_plane("DustyRoadShoulder", Vector3(180.0, -0.018, side * 7.0), Vector2(900.0, 1.6), Color(0.92, 0.87, 0.75), DIRT_TEXTURE)
-		_add_static_plane("OuterRoadVerge", Vector3(180.0, -0.205, side * 10.4), Vector2(900.0, 4.8), Color(0.88, 0.83, 0.71), DIRT_TEXTURE)
+		_add_static_plane("DustyRoadShoulder", Vector3(180.0, -0.018, side * 7.0), Vector2(900.0, 1.6), Color(1.0, 0.95, 0.84), DESERT_TEXTURE)
+		_add_static_plane("OuterRoadVerge", Vector3(180.0, -0.205, side * 10.4), Vector2(900.0, 4.8), Color(0.98, 0.91, 0.76), DESERT_TEXTURE)
 	# Faded lane markings and long worn edge lines keep the road readable at speed.
 	_add_box_visual("RoadEdgeLine", Vector3(180.0, -0.012, -4.62), Vector3(900.0, 0.018, 0.075), Color(0.72, 0.70, 0.61), false)
 	_add_box_visual("RoadEdgeLine", Vector3(180.0, -0.012, 4.62), Vector3(900.0, 0.018, 0.075), Color(0.72, 0.70, 0.61), false)
@@ -250,13 +280,10 @@ func _build_wasteland() -> void:
 			var center_x: float = float(x) + sin(float(x) * 0.071 + side) * 9.0
 			var center_z: float = side * (22.0 + fposmod(float(x) * 0.17, 13.0))
 			var patch_size := Vector2(34.0 + fposmod(float(x) * 0.31, 18.0), 13.0 + fposmod(float(x) * 0.13, 8.0))
-			_add_decorative_plane("DustyWastelandPatch", Vector3(center_x, -0.205, center_z), patch_size, DIRT_TEXTURE, Color(0.92, 0.87, 0.75))
-			# Sparse scrub clusters are deliberately spaced to keep draw calls and overdraw low.
-			if x % 116 == 62:
-				_spawn_prop(BUSH_PROP, Vector3(center_x - 8.0, 0.0, center_z + side * 4.0), 0.58)
-				_spawn_prop(GRASS_PROP, Vector3(center_x + 7.0, 0.0, center_z - side * 3.0), 0.62)
+			_add_decorative_plane("DustyWastelandPatch", Vector3(center_x, -0.205, center_z), patch_size, DESERT_TEXTURE, Color(1.0, 0.95, 0.84))
+			# Desert route stays mostly open: only occasional stone outcrops, no green lawn props.
 			if x % 174 == 62:
-				_spawn_prop(BUSH_PROP, Vector3(center_x + 13.0, 0.0, center_z + side * 7.0), 0.48)
+				_add_rock_cluster(Vector3(center_x + 9.0, -0.04, center_z + side * 5.0), 0.72)
 	# Layered, smooth ridgelines create a long horizon rather than a flat green plane.
 	for i in range(11):
 		var x := 82.0 + float(i) * 51.0
@@ -322,8 +349,8 @@ func _add_rock_cluster(center: Vector3, scale_factor: float) -> void:
 		var rock := MeshInstance3D.new()
 		rock.name = "WastelandRock"
 		var mesh := SphereMesh.new()
-		mesh.radial_segments = 12
-		mesh.rings = 8
+		mesh.radial_segments = 24
+		mesh.rings = 16
 		rock.mesh = mesh
 		rock.scale = shapes[i] * scale_factor
 		rock.position = center + Vector3(float(i - 1) * 1.5, shapes[i].y * 0.34 * scale_factor, float((i % 2) * 1.4))
@@ -393,6 +420,11 @@ func _spawn_personal_car() -> void:
 	personal_car.end_x = 700.0
 	personal_car.lane_z = -22.8
 	personal_car.direction = 1.0
+	personal_car.rotation.y = -PI * 0.5
+	personal_car.steering_speed = 1.15
+	personal_car.acceleration = 11.0
+	personal_car.braking = 17.0
+	personal_car.max_drive_speed = 30.0
 	add_child(personal_car)
 	var scene := load(vehicle_path) as PackedScene
 	if scene == null:
@@ -509,6 +541,13 @@ func _disable_mesh_shadows(root: Node) -> void:
 			(child as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_disable_mesh_shadows(child)
 
+func _texture_tile_size(label: String) -> float:
+	if label.contains("Road") or label.contains("Driveway") or label.contains("ServiceAccessLane"):
+		return 18.0
+	if label.contains("Sidewalk") or label.contains("Walk"):
+		return 6.0
+	return 28.0
+
 func _add_decorative_plane(label: String, at: Vector3, dimensions: Vector2, texture: Texture2D, tint: Color) -> void:
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.name = label
@@ -520,8 +559,8 @@ func _add_decorative_plane(label: String, at: Vector3, dimensions: Vector2, text
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	material.albedo_texture = texture
-	material.uv1_scale = Vector3(dimensions.x / 8.0, dimensions.y / 8.0, 1.0)
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	material.uv1_scale = Vector3(dimensions.x / _texture_tile_size(label), dimensions.y / _texture_tile_size(label), 1.0)
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.roughness = 1.0
 	mesh_instance.material_override = material
 	add_child(mesh_instance)
@@ -539,8 +578,8 @@ func _add_static_plane(label: String, at: Vector3, dimensions: Vector2, tint: Co
 	material.albedo_color = tint
 	if texture != null:
 		material.albedo_texture = texture
-		material.uv1_scale = Vector3(dimensions.x / 7.0, dimensions.y / 7.0, 1.0)
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		material.uv1_scale = Vector3(dimensions.x / _texture_tile_size(label), dimensions.y / _texture_tile_size(label), 1.0)
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.roughness = 1.0
 	mesh_instance.material_override = material
 	body.add_child(mesh_instance)
@@ -568,8 +607,8 @@ func _add_box_visual(label: String, at: Vector3, dimensions: Vector3, tint: Colo
 func _make_hill(at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
 	var hill := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
-	sphere.radial_segments = 32
-	sphere.rings = 16
+	sphere.radial_segments = 48
+	sphere.rings = 24
 	sphere.radius = 1.0
 	sphere.height = 2.0
 	hill.mesh = sphere
@@ -578,6 +617,9 @@ func _make_hill(at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D
 	hill.scale = dimensions
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
+	material.albedo_texture = DESERT_TEXTURE
+	material.uv1_scale = Vector3(3.0, 2.0, 1.0)
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.roughness = 1.0
 	hill.material_override = material
 	add_child(hill)
@@ -591,25 +633,29 @@ func _setup_mobile_hud() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	hud_layer.add_child(root)
+	hud_root = root
 
 	stick = TouchStick.new()
+	stick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	stick.position = Vector2(26.0, -188.0)
 	stick.size = Vector2(164.0, 164.0)
-	stick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	stick.changed.connect(_on_stick_changed)
 	root.add_child(stick)
 
 	var jump := _make_round_button(root, "res://assets/ui/icons/jump.svg", Vector2(-104.0, -112.0), Vector2(72.0, 72.0), Control.PRESET_BOTTOM_RIGHT)
 	jump.pressed.connect(func(): player.set("mobile_jump_requested", true))
+	on_foot_buttons.append(jump)
 	var run := _make_round_button(root, "res://assets/ui/icons/run.svg", Vector2(-188.0, -82.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
 	run.button_down.connect(func(): player.set("mobile_run", true))
 	run.button_up.connect(func(): player.set("mobile_run", false))
+	on_foot_buttons.append(run)
 	interaction_button = _make_round_button(root, "res://assets/ui/icons/enter-car.svg", Vector2(-28.0, -202.0), Vector2(66.0, 66.0), Control.PRESET_BOTTOM_RIGHT)
 	interaction_button.pressed.connect(_on_interact_pressed)
 	interaction_button.visible = false
 
 	var character_button := _make_round_button(root, "res://assets/ui/icons/person.svg", Vector2(22.0, 22.0), Vector2(54.0, 54.0), Control.PRESET_TOP_LEFT)
 	character_button.pressed.connect(_on_character_pressed)
+	on_foot_buttons.append(character_button)
 
 	var gas := _make_round_button(root, "res://assets/ui/icons/accelerate.svg", Vector2(-196.0, -174.0), Vector2(68.0, 68.0), Control.PRESET_BOTTOM_RIGHT)
 	var brake := _make_round_button(root, "res://assets/ui/icons/brake.svg", Vector2(-276.0, -92.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
@@ -628,9 +674,9 @@ func _setup_mobile_hud() -> void:
 		button.visible = false
 
 	speed_label = SpeedGauge.new()
-	speed_label.position = Vector2(-136.0, 24.0)
-	speed_label.size = Vector2(112.0, 112.0)
 	speed_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	speed_label.position = Vector2(-136.0, 82.0)
+	speed_label.size = Vector2(112.0, 112.0)
 	root.add_child(speed_label)
 	speed_label.visible = false
 
@@ -639,9 +685,9 @@ func _setup_mobile_hud() -> void:
 	camera_zoom_slider.max_value = 7.5
 	camera_zoom_slider.step = 0.25
 	camera_zoom_slider.value = 4.2
+	camera_zoom_slider.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	camera_zoom_slider.position = Vector2(88.0, 34.0)
 	camera_zoom_slider.size = Vector2(142.0, 28.0)
-	camera_zoom_slider.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	camera_zoom_slider.value_changed.connect(func(value: float): player.call("set_camera_distance", value))
 	root.add_child(camera_zoom_slider)
 
@@ -651,9 +697,9 @@ func _make_round_button(parent: Control, icon_path: String, offset: Vector2, dim
 	button.icon = load(icon_path) as Texture2D
 	button.expand_icon = true
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.size = dimensions
-	button.position = offset
 	button.set_anchors_preset(preset)
+	button.position = offset
+	button.size = dimensions
 	button.add_theme_font_size_override("font_size", 26)
 	button.add_theme_color_override("font_color", Color(0.96, 0.97, 0.98))
 	var normal := StyleBoxFlat.new()
@@ -699,6 +745,8 @@ func _update_drive_ui() -> void:
 		interaction_button.icon = load("res://assets/ui/icons/exit-car.svg" if driving else "res://assets/ui/icons/enter-car.svg") as Texture2D
 	for button in drive_buttons:
 		button.visible = driving
+	for button in on_foot_buttons:
+		button.visible = not driving
 	if stick != null:
 		stick.visible = not driving
 
@@ -713,6 +761,175 @@ func _car_brake(value: bool) -> void:
 func _car_steer(value: float) -> void:
 	if personal_car != null and player.get("active_vehicle") == personal_car:
 		personal_car.call("set_mobile_steer", value)
+
+func _make_text_round_button(parent: Control, title: String, offset: Vector2, dimensions: Vector2, preset: int) -> Button:
+	var button := Button.new()
+	button.text = title
+	button.focus_mode = Control.FOCUS_NONE
+	button.set_anchors_preset(preset)
+	button.position = offset
+	button.size = dimensions
+	button.add_theme_font_size_override("font_size", 19)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.035, 0.045, 0.055, 0.82)
+	normal.border_color = Color(0.78, 0.83, 0.86, 0.48)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(18)
+	button.add_theme_stylebox_override("normal", normal)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.20, 0.27, 0.31, 0.96)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("hover", normal)
+	parent.add_child(button)
+	return button
+
+func _make_overlay_panel(parent: Control, panel_size: Vector2) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.offset_left = -panel_size.x * 0.5
+	panel.offset_right = panel_size.x * 0.5
+	panel.offset_top = -panel_size.y * 0.5
+	panel.offset_bottom = panel_size.y * 0.5
+	panel.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.045, 0.055, 0.062, 0.97)
+	style.border_color = Color(0.72, 0.78, 0.78, 0.45)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(18)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	panel.add_theme_stylebox_override("panel", style)
+	parent.add_child(panel)
+	return panel
+
+func _setup_game_overlays() -> void:
+	settings_button = _make_text_round_button(hud_root, "⚙", Vector2(-68.0, 18.0), Vector2(52.0, 52.0), Control.PRESET_TOP_RIGHT)
+	settings_button.pressed.connect(_toggle_settings_panel)
+	chat_button = _make_text_round_button(hud_root, "ЧАТ", Vector2(-132.0, 18.0), Vector2(58.0, 52.0), Control.PRESET_TOP_RIGHT)
+	chat_button.add_theme_font_size_override("font_size", 13)
+	chat_button.pressed.connect(_toggle_chat_panel)
+
+	settings_panel = _make_overlay_panel(hud_root, Vector2(320.0, 260.0))
+	var settings_box := VBoxContainer.new()
+	settings_box.add_theme_constant_override("separation", 12)
+	settings_panel.add_child(settings_box)
+	var settings_title := Label.new()
+	settings_title.text = "НАСТРОЙКИ"
+	settings_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	settings_title.add_theme_font_size_override("font_size", 20)
+	settings_box.add_child(settings_title)
+	var settings_hint := Label.new()
+	settings_hint.text = "Камера и формат изображения"
+	settings_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	settings_hint.add_theme_font_size_override("font_size", 13)
+	settings_box.add_child(settings_hint)
+	var aspect_button := Button.new()
+	aspect_button.text = "Включить режим 4:3"
+	aspect_button.custom_minimum_size.y = 48
+	aspect_button.pressed.connect(_toggle_4_3_mode)
+	settings_box.add_child(aspect_button)
+	var close_settings := Button.new()
+	close_settings.text = "Закрыть"
+	close_settings.custom_minimum_size.y = 44
+	close_settings.pressed.connect(func(): settings_panel.visible = false)
+	settings_box.add_child(close_settings)
+
+	chat_panel = _make_overlay_panel(hud_root, Vector2(352.0, 430.0))
+	var chat_box := VBoxContainer.new()
+	chat_box.add_theme_constant_override("separation", 10)
+	chat_panel.add_child(chat_box)
+	var chat_header := HBoxContainer.new()
+	chat_box.add_child(chat_header)
+	var chat_title := Label.new()
+	chat_title.text = "ГОРОДСКОЙ ЭФИР"
+	chat_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chat_title.add_theme_font_size_override("font_size", 18)
+	chat_header.add_child(chat_title)
+	var close_chat := Button.new()
+	close_chat.text = "✕"
+	close_chat.pressed.connect(func(): chat_panel.visible = false)
+	chat_header.add_child(close_chat)
+	var chat_scroll := ScrollContainer.new()
+	chat_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	chat_scroll.custom_minimum_size = Vector2(0.0, 270.0)
+	chat_box.add_child(chat_scroll)
+	chat_log = RichTextLabel.new()
+	chat_log.bbcode_enabled = true
+	chat_log.scroll_following = true
+	chat_log.fit_content = false
+	chat_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chat_log.custom_minimum_size = Vector2(300.0, 260.0)
+	chat_log.add_theme_font_size_override("normal_font_size", 14)
+	chat_scroll.add_child(chat_log)
+	var chat_row := HBoxContainer.new()
+	chat_box.add_child(chat_row)
+	chat_input = LineEdit.new()
+	chat_input.placeholder_text = "Сообщение..."
+	chat_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chat_input.text_submitted.connect(_send_chat_message)
+	chat_row.add_child(chat_input)
+	var send_button := Button.new()
+	send_button.text = "Отправить"
+	send_button.pressed.connect(_send_chat_message)
+	chat_row.add_child(send_button)
+
+	_append_chat_message("СМИ", "Новости региона: на выезде из посёлка открыта обновлённая трасса.", Color(0.92, 0.76, 0.43))
+	_append_chat_message("ДИСПЕТЧЕР", "Водителям: на пустынном участке возможен боковой ветер.", Color(0.64, 0.82, 0.92))
+	_append_chat_message("ФСБ", "Информационное сообщение: соблюдайте правила проезда контрольных пунктов.", Color(0.82, 0.76, 0.96))
+	_append_chat_message("МВД", "Сводка города: движение в жилом районе свободное.", Color(0.72, 0.86, 0.72))
+
+func _toggle_settings_panel() -> void:
+	settings_panel.visible = not settings_panel.visible
+	chat_panel.visible = false
+
+func _toggle_chat_panel() -> void:
+	chat_panel.visible = not chat_panel.visible
+	settings_panel.visible = false
+	if chat_panel.visible and chat_input != null:
+		chat_input.grab_focus()
+
+func _toggle_4_3_mode() -> void:
+	_screen_mode_4_3 = not _screen_mode_4_3
+	if player != null and player.camera != null:
+		player.camera.keep_aspect = Camera3D.KEEP_WIDTH if _screen_mode_4_3 else Camera3D.KEEP_HEIGHT
+		player.camera.fov = 78.0 if _screen_mode_4_3 else 70.0
+	for child in settings_panel.get_children():
+		if child is VBoxContainer:
+			for item in child.get_children():
+				if item is Button and item.text.begins_with("Включить") or (item is Button and item.text.begins_with("Вернуть")):
+					item.text = "Вернуть обычный формат" if _screen_mode_4_3 else "Включить режим 4:3"
+
+func _append_chat_message(sender: String, message: String, tint: Color) -> void:
+	if chat_log == null:
+		return
+	var safe_sender := sender.replace("[", "[lb]").replace("]", "[rb]")
+	var safe_message := message.replace("[", "[lb]").replace("]", "[rb]")
+	var color_hex := tint.to_html(false)
+	chat_log.append_text("[color=#" + color_hex + "][b]" + safe_sender + "[/b][/color]  " + safe_message + "\n")
+
+func _send_chat_message(_submitted: String = "") -> void:
+	if chat_input == null:
+		return
+	var message := chat_input.text.strip_edges()
+	if message.is_empty():
+		return
+	_append_chat_message("ВЫ", message, Color(0.91, 0.93, 0.94))
+	chat_input.clear()
+
+func _publish_world_bulletin() -> void:
+	var senders := ["СМИ", "ДИСПЕТЧЕР", "ФСБ", "МВД"]
+	var messages := [
+		"Погода ясная. На открытом участке трассы хорошая видимость.",
+		"Напоминание: заправка у шоссе работает круглосуточно.",
+		"Информационный канал: сохраняйте документы при поездках по региону.",
+		"Городская сводка: в посёлке спокойная дорожная обстановка."
+	]
+	var index := posmod(_chat_feed_index, messages.size())
+	_append_chat_message(senders[index], messages[index], Color(0.78, 0.82, 0.87))
+	_chat_feed_index += 1
+
 
 func _build_roadside_service_stop() -> void:
 	# Compact rural service stop: shop, canopy, pumps and a tall sign.
