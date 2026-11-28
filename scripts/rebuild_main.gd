@@ -725,9 +725,9 @@ func _build_roadside_service_stop() -> void:
 	_add_box_visual("ShopACVent", base + Vector3(-0.55, 4.35, 10.2), Vector3(0.05, 0.42, 0.72), Color(0.20, 0.21, 0.19), false)
 	# Pump fascia labels and forecourt guidance make the station legible at a glance.
 	for i in range(3):
-		var pump_x := base.x - 10.0 + float(i) * 4.8
-		_add_world_sign_text("FUEL", Vector3(pump_x, 1.48, base.z - 1.48), 20, Color(0.90, 0.86, 0.72))
-		_add_box_visual("PumpGradeStripe", Vector3(pump_x, 1.94, base.z - 1.0), Vector3(0.82, 0.07, 0.66), Color(0.82, 0.73, 0.53), false)
+		var pump_label_x := base.x - 10.0 + float(i) * 4.8
+		_add_world_sign_text("FUEL", Vector3(pump_label_x, 1.48, base.z - 1.48), 20, Color(0.90, 0.86, 0.72))
+		_add_box_visual("PumpGradeStripe", Vector3(pump_label_x, 1.94, base.z - 1.0), Vector3(0.82, 0.07, 0.66), Color(0.82, 0.73, 0.53), false)
 	# Forecourt parking bays and a marked pedestrian route.
 	for bay in range(3):
 		var bay_z := base.z + 7.0 + float(bay) * 4.0
