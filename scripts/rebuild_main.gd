@@ -303,6 +303,7 @@ func _spawn_prop(scene: PackedScene, at: Vector3, model_scale: float) -> void:
 	if prop == null:
 		return
 	_strip_empty_mesh_instances(prop)
+	_disable_mesh_shadows(prop)
 	prop.position = at
 	prop.scale = Vector3.ONE * model_scale
 	add_child(prop)
@@ -329,6 +330,13 @@ func _strip_empty_mesh_instances(root: Node) -> void:
 				mesh_node.free()
 				continue
 		_strip_empty_mesh_instances(child)
+
+func _disable_mesh_shadows(root: Node) -> void:
+	for child in root.get_children():
+		if child is GeometryInstance3D:
+			(child as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_disable_mesh_shadows(child)
+
 func _add_static_plane(label: String, at: Vector3, dimensions: Vector2, tint: Color, texture: Texture2D) -> void:
 	var body := StaticBody3D.new()
 	body.name = label
@@ -337,6 +345,7 @@ func _add_static_plane(label: String, at: Vector3, dimensions: Vector2, tint: Co
 	var plane := PlaneMesh.new()
 	plane.size = dimensions
 	mesh_instance.mesh = plane
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	if texture != null:
@@ -359,6 +368,7 @@ func _add_box_visual(label: String, at: Vector3, dimensions: Vector3, tint: Colo
 	var box := BoxMesh.new()
 	box.size = dimensions
 	mesh_instance.mesh = box
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	material.roughness = 0.94
@@ -374,6 +384,7 @@ func _make_hill(at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D
 	sphere.radius = 1.0
 	sphere.height = 2.0
 	hill.mesh = sphere
+	hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hill.position = at
 	hill.scale = dimensions
 	var material := StandardMaterial3D.new()
