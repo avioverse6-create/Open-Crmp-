@@ -294,7 +294,7 @@ func _build_wasteland() -> void:
 		_make_hill(Vector3(x + 24.0, -1.0, 88.0 + float(i % 4) * 6.0), south_size, Color(0.46, 0.38, 0.27))
 	for i in range(5):
 		_make_hill(Vector3(126.0 + i * 112.0, -4.0, -150.0), Vector3(58.0 + float(i % 2) * 20.0, 39.0 + float(i % 3) * 10.0, 37.0), Color(0.37, 0.34, 0.28))
-		_make_hill(Vector3(164.0 + i * 101.0, -4.0, 151.0), Vector3(66.0, 42.0 + float(i % 2) * 12.0, 42.0 + float(i % 3) * 9.0))
+		_make_hill(Vector3(164.0 + i * 101.0, -4.0, 151.0), Vector3(66.0, 42.0 + float(i % 2) * 12.0, 42.0 + float(i % 3) * 9.0), Color(0.40, 0.35, 0.27))
 	# A highway sign is a recognizable landmark at the transition out of town.
 	_spawn_optional_prop("res://assets/models/city/roads/sign-highway.glb", Vector3(61.0, 0.0, -8.0), 0.85)
 	_build_roadside_landmarks()
@@ -926,9 +926,11 @@ func _toggle_4_3_mode() -> void:
 	var window := get_window()
 	if _screen_mode_4_3:
 		window.content_scale_size = Vector2i(960, 720)
+		window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	else:
 		window.content_scale_size = Vector2i(1280, 720)
+		window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	for child in settings_panel.get_children():
 		if child is VBoxContainer:
