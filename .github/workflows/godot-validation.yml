@@ -2,6 +2,9 @@ name: Godot Source Validation
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - gta-sa-rebuild
 permissions:
   contents: read
 
