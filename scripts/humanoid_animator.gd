@@ -167,7 +167,7 @@ func _apply_procedural_legs(moving: bool, running: bool) -> void:
 	_set_bone("mixamorigLeftFoot", -left_knee * 0.38, Vector3.RIGHT)
 	_set_bone("mixamorigRightFoot", -right_knee * 0.38, Vector3.RIGHT)
 	var lean := 0.055 if moving and running else (0.025 if moving else 0.0)
-	var breathing := sin(_clock * 1.8) * 0.012 if not moving else 0.0
+	var breathing := sin(_clock * 1.8) * 0.016 if not moving else 0.0
 	_set_bone("mixamorigSpine", lean + breathing, Vector3.RIGHT)
 	_set_bone("mixamorigSpine1", swing * 0.05, Vector3.UP)
 	_set_bone("mixamorigNeck", -lean * 0.4, Vector3.RIGHT)
