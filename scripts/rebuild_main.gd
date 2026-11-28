@@ -105,6 +105,7 @@ func _ready() -> void:
 	_build_wasteland()
 	_spawn_player()
 	_spawn_personal_car()
+	_spawn_traffic_cars()
 	_setup_mobile_hud()
 	_update_interaction_state()
 
@@ -151,15 +152,15 @@ func _setup_sky_and_sun() -> void:
 	add_child(sun)
 
 func _setup_ground_and_roads() -> void:
-	_add_static_plane("WorldGround", Vector3(0.0, -0.22, 0.0), Vector2(760.0, 300.0), Color.WHITE, GRASS_TEXTURE)
-	_add_static_plane("MainRoad", Vector3(0.0, -0.035, 0.0), Vector2(760.0, 10.0), Color.WHITE, ROAD_TEXTURE)
+	_add_static_plane("WorldGround", Vector3(180.0, -0.22, 0.0), Vector2(1000.0, 300.0), Color.WHITE, GRASS_TEXTURE)
+	_add_static_plane("MainRoad", Vector3(180.0, -0.035, 0.0), Vector2(900.0, 10.0), Color.WHITE, ROAD_TEXTURE)
 	_add_static_plane("TownCrossRoad", Vector3(-4.0, -0.025, 0.0), Vector2(10.0, 82.0), Color.WHITE, ROAD_TEXTURE)
 	_add_static_plane("HomeDriveway", Vector3(-12.0, -0.015, -11.0), Vector2(18.0, 6.0), Color.WHITE, ROAD_TEXTURE)
 	for side in [-1.0, 1.0]:
 		_add_static_plane("TownSidewalk", Vector3(-4.0, 0.015, side * 7.1), Vector2(82.0, 2.4), Color.WHITE, SIDEWALK_TEXTURE)
-		_add_static_plane("RoadShoulder", Vector3(185.0, -0.02, side * 7.0), Vector2(380.0, 1.6), Color(0.53, 0.48, 0.35), null)
+		_add_static_plane("RoadShoulder", Vector3(180.0, -0.02, side * 7.0), Vector2(900.0, 1.6), Color(0.53, 0.48, 0.35), null)
 	# Faded lane markings as a small number of repeated meshes.
-	for x in range(-36, 380, 12):
+	for x in range(-36, 620, 12):
 		_add_box_visual("RoadDash", Vector3(float(x), 0.018, 0.0), Vector3(5.2, 0.025, 0.12), Color(0.83, 0.76, 0.53), false)
 
 func _build_settlement() -> void:
@@ -238,6 +239,39 @@ func _spawn_personal_car() -> void:
 	car_model.position.y = 0.02
 	personal_car.add_child(car_model)
 	personal_car.call("register_vehicle_visual", car_model, 0.72)
+
+
+func _spawn_traffic_cars() -> void:
+	var vehicle_path := "res://assets/models/vehicles/realistic_sedan.glb"
+	if not ResourceLoader.exists(vehicle_path):
+		return
+	var vehicle_scene := load(vehicle_path) as PackedScene
+	if vehicle_scene == null:
+		return
+	# Two light AI traffic cars use opposite lanes and the same optimized model.
+	_spawn_traffic_car(vehicle_scene, 82.0, -2.25, 1.0, 9.0)
+	_spawn_traffic_car(vehicle_scene, 350.0, 2.25, -1.0, 9.5)
+
+func _spawn_traffic_car(vehicle_scene: PackedScene, start_x: float, lane_z: float, travel_direction: float, traffic_speed: float) -> void:
+	var traffic_car := CharacterBody3D.new()
+	traffic_car.name = "AmbientTrafficCar"
+	traffic_car.set_script(CAR_SCRIPT)
+	traffic_car.speed = traffic_speed
+	traffic_car.max_drive_speed = 14.0
+	traffic_car.start_x = start_x
+	traffic_car.end_x = -70.0 if travel_direction < 0.0 else 620.0
+	traffic_car.lane_z = lane_z
+	traffic_car.direction = travel_direction
+	add_child(traffic_car)
+	var visual := vehicle_scene.instantiate() as Node3D
+	if visual == null:
+		traffic_car.queue_free()
+		return
+	_strip_empty_mesh_instances(visual)
+	visual.scale = Vector3.ONE * 2.45
+	visual.position.y = 0.02
+	traffic_car.add_child(visual)
+	traffic_car.call("register_vehicle_visual", visual, 0.72)
 
 func _spawn_building(path: String, at: Vector3, model_scale: float, is_home: bool) -> void:
 	if not ResourceLoader.exists(path):
