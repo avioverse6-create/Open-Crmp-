@@ -25,6 +25,9 @@ var humanoid_animator
 var in_water := false
 const WATER_SURFACE_Y := 0.025
 var mobile_input_vector := Vector2.ZERO
+var mobile_run := false
+var mobile_jump_requested := false
+var camera_distance := 4.2
 var camera_yaw := 0.0
 var footstep_player: AudioStreamPlayer3D
 var footstep_timer := 0.0
@@ -72,7 +75,7 @@ func _ready() -> void:
 	camera_pivot.global_position = global_position + Vector3(0, 1.55, 0)
 	add_child(camera_pivot)
 	camera = Camera3D.new()
-	camera.position = Vector3(0, 0.58, 1.85)
+	camera.position = Vector3(0, 0.72, camera_distance)
 	camera.rotation_degrees.x = -8.0
 	camera.fov = 70.0
 	camera.current = true
@@ -80,6 +83,10 @@ func _ready() -> void:
 
 func set_mobile_input(value: Vector2) -> void:
 	mobile_input_vector = value.limit_length(1.0)
+
+func set_camera_distance(value: float) -> void:
+	camera_distance = clampf(value, 2.5, 7.5)
+	cached_camera_offset = Vector3(0.0, 0.72, camera_distance)
 
 
 func _make_scan_sound() -> AudioStreamWAV:
@@ -177,7 +184,7 @@ func _physics_process(delta: float) -> void:
 
 		# Keep the close third-person camera in front of walls and buildings.
 		# Exclude the player body so the ray does not pull the camera into the character.
-		var desired_camera_offset := Vector3(0, 0.58, 1.85)
+		var desired_camera_offset := Vector3(0, 0.72, camera_distance)
 		var desired_camera_position := camera_pivot.to_global(desired_camera_offset)
 		camera_collision_timer -= delta
 		if camera_collision_timer <= 0.0:
@@ -199,7 +206,7 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input_dir.x, 0.0, input_dir.y).rotated(Vector3.UP, yaw)
 	direction.y = 0.0
 	var moving := direction.length() > 0.05
-	var running := Input.is_action_pressed("run")
+	var running := Input.is_action_pressed("run") or mobile_run
 	set_in_water(absf(global_position.x) > 6.0 and absf(global_position.z) < 8.5 and global_position.y < 3.0)
 	if moving:
 		direction = direction.normalized()
@@ -214,8 +221,9 @@ func _physics_process(delta: float) -> void:
 	if humanoid_animator != null:
 		humanoid_animator.update(delta, moving and not in_water, running)
 
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	if (Input.is_action_just_pressed("jump") or mobile_jump_requested) and is_on_floor():
 		velocity.y = jump_velocity
+	mobile_jump_requested = false
 	if in_water:
 		var buoyancy_target := clampf((WATER_SURFACE_Y - global_position.y) * 2.8, -1.5, 1.5)
 		velocity.y = move_toward(velocity.y, buoyancy_target, 3.5 * delta)
@@ -297,11 +305,11 @@ func exit_vehicle() -> void:
 	camera_pivot.global_position = global_position + Vector3(0, 1.55, 0)
 	camera_pivot.global_rotation = Vector3.ZERO
 	camera_pivot.rotation = Vector3.ZERO
-	camera.position = Vector3(0, 0.58, 1.85)
+	camera.position = Vector3(0, 0.72, camera_distance)
 	camera.rotation_degrees = Vector3(-8.0, 0.0, 0.0)
 	camera.current = true
 	camera_collision_timer = 0.0
-	cached_camera_offset = Vector3(0, 0.58, 1.85)
+	cached_camera_offset = Vector3(0, 0.72, camera_distance)
 	active_vehicle = null
 	visible = true
 	collision_layer = saved_collision_layer
