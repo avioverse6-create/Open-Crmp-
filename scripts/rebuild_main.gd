@@ -184,7 +184,7 @@ func _spawn_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector3(-8.0, 0.08, 4.0)
+	player.position = Vector3(-1.0, 0.08, 4.0)
 	add_child(player)
 
 func _spawn_personal_car() -> void:
@@ -362,7 +362,7 @@ func _setup_mobile_hud() -> void:
 	camera_zoom_slider.value_changed.connect(func(value: float): player.call("set_camera_distance", value))
 	root.add_child(camera_zoom_slider)
 
-func _make_round_button(parent: Control, glyph: String, offset: Vector2, dimensions: Vector2, preset: Control.LayoutPreset) -> Button:
+func _make_round_button(parent: Control, glyph: String, offset: Vector2, dimensions: Vector2, preset: int) -> Button:
 	var button := Button.new()
 	button.text = glyph
 	button.size = dimensions
