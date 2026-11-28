@@ -118,7 +118,7 @@ func _update_vehicle_visual(delta: float) -> void:
 	_previous_drive_speed = drive_speed
 	var pitch := clampf(-speed_change * 0.0035, -0.055, 0.055) if is_player_driven else 0.0
 	var roll := -mobile_steer * 0.025 if is_player_driven else 0.0
-	var suspension := sin(_suspension_clock) * 0.009 if speed_kmh > 2.0 else 0.0
+	var suspension := sin(_suspension_clock) * 0.010 if speed_kmh > 2.0 else 0.0
 	vehicle_visual.position = vehicle_visual_base_position + Vector3(0.0, suspension, 0.0)
 	vehicle_visual.rotation = vehicle_visual_base_rotation + Vector3(pitch, 0.0, roll)
 
