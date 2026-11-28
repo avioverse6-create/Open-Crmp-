@@ -196,8 +196,10 @@ func _input(event: InputEvent) -> void:
 	if active_vehicle != null:
 		return
 	if event is InputEventScreenDrag:
-		var screen_width := get_viewport().get_visible_rect().size.x
-		if event.position.x > screen_width * 0.42:
+		var visible_size := get_viewport().get_visible_rect().size
+		# Reserve the lower-right touch cluster for action buttons; only the open
+		# right-side area above it controls the camera orbit.
+		if event.position.x > visible_size.x * 0.42 and event.position.y < visible_size.y * 0.66:
 			camera_pivot.rotate_y(-event.relative.x * 0.004)
 			camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - event.relative.y * 0.003, deg_to_rad(-28.0), deg_to_rad(20.0))
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
@@ -292,6 +294,9 @@ func set_in_water(value: bool) -> void:
 			splash.play()
 
 func enter_vehicle(vehicle: Node3D) -> void:
+	mobile_input_vector = Vector2.ZERO
+	mobile_run = false
+	mobile_jump_requested = false
 	active_vehicle = vehicle
 	var start_path := "res://assets/audio/car_start.wav"
 	if ResourceLoader.exists(start_path):
@@ -323,6 +328,8 @@ func enter_vehicle(vehicle: Node3D) -> void:
 func exit_vehicle() -> void:
 	if active_vehicle == null:
 		return
+	mobile_input_vector = Vector2.ZERO
+	mobile_run = false
 	var vehicle := active_vehicle
 	vehicle.set("is_player_driven", false)
 	if vehicle.has_method("set_mobile_steer"):
