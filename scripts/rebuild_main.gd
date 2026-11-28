@@ -218,6 +218,7 @@ func _build_wasteland() -> void:
 	# A highway sign is a recognizable landmark at the transition out of town.
 	_spawn_optional_prop("res://assets/models/city/roads/sign-highway.glb", Vector3(61.0, 0.0, -8.0), 0.85)
 	_build_roadside_landmarks()
+	_build_roadside_service_stop()
 
 func _build_roadside_landmarks() -> void:
 	# Utility poles and sagging cable runs give the long road a lived-in scale.
@@ -644,3 +645,34 @@ func _car_brake(value: bool) -> void:
 func _car_steer(value: float) -> void:
 	if personal_car != null and player.get("active_vehicle") == personal_car:
 		personal_car.call("set_mobile_steer", value)
+
+func _build_roadside_service_stop() -> void:
+	# Compact rural service stop: shop, canopy, pumps and a tall sign.
+	var base := Vector3(278.0, 0.0, 22.0)
+	_add_decorative_plane("ServiceStopApron", Vector3(base.x, -0.185, base.z), Vector2(30.0, 23.0), SIDEWALK_TEXTURE, Color(0.76, 0.72, 0.62))
+	# Small roadside shop volume and contrasting roof fascia.
+	_add_box_visual("ServiceShop", base + Vector3(7.0, 2.0, 8.0), Vector3(10.0, 4.0, 7.0), Color(0.62, 0.56, 0.43), false)
+	_add_box_visual("ServiceShopRoof", base + Vector3(7.0, 4.15, 8.0), Vector3(10.8, 0.38, 7.8), Color(0.22, 0.25, 0.24), false)
+	_add_box_visual("ServiceShopFront", base + Vector3(1.88, 2.0, 8.0), Vector3(0.12, 2.15, 4.6), Color(0.22, 0.31, 0.33), false)
+	_add_box_visual("ServiceShopSign", base + Vector3(1.78, 3.65, 8.0), Vector3(0.18, 0.65, 4.2), Color(0.70, 0.28, 0.16), false)
+	# Broad canopy with four slim supports; no dynamic lights or physics bodies.
+	_add_box_visual("FuelCanopy", base + Vector3(-5.0, 4.3, -1.0), Vector3(15.0, 0.38, 11.0), Color(0.68, 0.65, 0.55), false)
+	_add_box_visual("FuelCanopyTrim", base + Vector3(-5.0, 4.05, -1.0), Vector3(15.2, 0.18, 0.34), Color(0.70, 0.25, 0.16), false)
+	for dx in [-11.2, 1.2]:
+		for dz in [-5.0, 3.0]:
+			_add_box_visual("FuelCanopyColumn", base + Vector3(dx, 2.0, dz), Vector3(0.32, 4.0, 0.32), Color(0.40, 0.40, 0.36), false)
+	# Three simple pump silhouettes with a dark screen and red lower housing.
+	for i in range(3):
+		var pump_x := base.x - 10.0 + float(i) * 4.8
+		_add_box_visual("FuelPumpBase", Vector3(pump_x, 0.82, base.z - 1.0), Vector3(1.0, 1.55, 0.78), Color(0.68, 0.25, 0.17), false)
+		_add_box_visual("FuelPumpDisplay", Vector3(pump_x, 1.45, base.z - 1.42), Vector3(0.62, 0.38, 0.08), Color(0.10, 0.13, 0.13), false)
+		_add_box_visual("FuelPumpTop", Vector3(pump_x, 1.78, base.z - 1.0), Vector3(0.76, 0.28, 0.62), Color(0.80, 0.78, 0.69), false)
+	# Tall sign visible from the highway, built from a few inexpensive meshes.
+	_add_box_visual("ServiceSignPost", base + Vector3(-15.0, 3.2, 8.0), Vector3(0.28, 6.4, 0.28), Color(0.30, 0.29, 0.25), false)
+	_add_box_visual("ServiceSignBoard", base + Vector3(-15.0, 6.4, 8.0), Vector3(0.42, 3.0, 5.2), Color(0.66, 0.26, 0.15), false)
+	_add_box_visual("ServiceSignInset", base + Vector3(-14.76, 6.4, 8.0), Vector3(0.08, 2.35, 4.45), Color(0.82, 0.75, 0.59), false)
+	# Low perimeter fence defines the lot without blocking the road view.
+	for x in range(0, 7):
+		var fence_x := base.x - 15.0 + float(x) * 5.0
+		_add_box_visual("ServiceFencePost", Vector3(fence_x, 0.72, base.z + 13.0), Vector3(0.18, 1.44, 0.18), Color(0.34, 0.31, 0.25), false)
+	_add_box_visual("ServiceFenceRail", Vector3(base.x, 0.95, base.z + 13.0), Vector3(30.0, 0.12, 0.12), Color(0.34, 0.31, 0.25), false)
