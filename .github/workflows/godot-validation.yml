@@ -2,7 +2,7 @@ name: Godot Source Validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, gta-sa-rebuild]
     paths:
       - "scripts/**/*.gd"
       - "scenes/**/*.tscn"
