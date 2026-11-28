@@ -662,6 +662,9 @@ func _build_roadside_service_stop() -> void:
 	_add_box_visual("ServiceShopWindowLeft", base + Vector3(1.78, 2.1, 6.85), Vector3(0.08, 1.55, 1.45), Color(0.28, 0.39, 0.40), false)
 	_add_box_visual("ServiceShopWindowRight", base + Vector3(1.78, 2.1, 9.15), Vector3(0.08, 1.55, 1.45), Color(0.28, 0.39, 0.40), false)
 	_add_box_visual("ServiceShopDoor", base + Vector3(1.74, 1.75, 8.0), Vector3(0.10, 2.0, 0.78), Color(0.20, 0.24, 0.23), false)
+	_add_box_visual("ServiceShopDoorHandle", base + Vector3(1.64, 1.72, 7.72), Vector3(0.06, 0.12, 0.045), Color(0.76, 0.70, 0.53), false)
+	_add_box_visual("ServiceShopWindowMullion", base + Vector3(1.70, 2.1, 6.85), Vector3(0.08, 1.58, 0.07), Color(0.16, 0.20, 0.20), false)
+	_add_box_visual("ServiceShopWindowMullion", base + Vector3(1.70, 2.1, 9.15), Vector3(0.08, 1.58, 0.07), Color(0.16, 0.20, 0.20), false)
 	_add_box_visual("ServiceShopSign", base + Vector3(1.78, 3.65, 8.0), Vector3(0.18, 0.65, 4.2), Color(0.70, 0.28, 0.16), false)
 	_add_box_visual("ServiceShopSignInset", base + Vector3(1.66, 3.65, 8.0), Vector3(0.06, 0.43, 3.75), Color(0.83, 0.77, 0.65), false)
 	_add_world_sign_text("GAS  •  MARKET", base + Vector3(1.60, 3.59, 8.0), 52, Color(0.16, 0.18, 0.17))
@@ -675,7 +678,11 @@ func _build_roadside_service_stop() -> void:
 	# Three simple pump silhouettes with a dark screen and red lower housing.
 	for i in range(3):
 		var pump_x := base.x - 10.0 + float(i) * 4.8
+		_add_box_visual("FuelPumpIsland", Vector3(pump_x, 0.16, base.z - 1.0), Vector3(1.75, 0.28, 1.45), Color(0.62, 0.59, 0.51), false)
 		_add_box_visual("FuelPumpBase", Vector3(pump_x, 0.82, base.z - 1.0), Vector3(1.0, 1.55, 0.78), Color(0.68, 0.25, 0.17), false)
+		_add_box_visual("FuelPumpSafetyStripe", Vector3(pump_x, 0.34, base.z - 1.0), Vector3(1.78, 0.06, 0.08), Color(0.88, 0.72, 0.31), false)
+		_add_cylinder_visual("PumpBollard", Vector3(pump_x - 0.78, 0.55, base.z - 1.0), 0.09, 1.1, Color(0.72, 0.63, 0.39))
+		_add_cylinder_visual("PumpBollard", Vector3(pump_x + 0.78, 0.55, base.z - 1.0), 0.09, 1.1, Color(0.72, 0.63, 0.39))
 		_add_box_visual("FuelPumpDisplay", Vector3(pump_x, 1.45, base.z - 1.42), Vector3(0.62, 0.38, 0.08), Color(0.10, 0.13, 0.13), false)
 		_add_box_visual("FuelPumpTop", Vector3(pump_x, 1.78, base.z - 1.0), Vector3(0.76, 0.28, 0.62), Color(0.80, 0.78, 0.69), false)
 		_add_cylinder_between("FuelPumpHose", Vector3(pump_x + 0.36, 1.62, base.z - 1.0), Vector3(pump_x + 0.72, 0.92, base.z - 0.86), 0.045, Color(0.075, 0.08, 0.075))
