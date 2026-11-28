@@ -111,6 +111,8 @@ var _chat_feed_index := 0
 var _screen_mode_4_3 := false
 var _last_driving_state := false
 var ambient_aircraft: Node3D
+var ambient_aircraft_audio: AudioStreamPlayer3D
+var _aircraft_sound_started := false
 var _aircraft_timer := 32.0
 var _aircraft_direction := 1.0
 
@@ -544,9 +546,17 @@ func _update_ambient_aircraft(delta: float) -> void:
 			_spawn_ambient_aircraft()
 		return
 	ambient_aircraft.position.x += _aircraft_direction * 31.0 * delta
+	# Start the one-shot flyby when the civilian jet approaches, so the sound
+	# peaks naturally as it crosses the player's area instead of playing too early.
+	if not _aircraft_sound_started and absf(ambient_aircraft.position.x) <= 220.0:
+		_aircraft_sound_started = true
+		if ambient_aircraft_audio != null and ambient_aircraft_audio.stream != null:
+			ambient_aircraft_audio.play()
 	if (_aircraft_direction > 0.0 and ambient_aircraft.position.x > 360.0) or (_aircraft_direction < 0.0 and ambient_aircraft.position.x < -360.0):
 		ambient_aircraft.queue_free()
 		ambient_aircraft = null
+		ambient_aircraft_audio = null
+		_aircraft_sound_started = false
 		_aircraft_timer = randf_range(72.0, 112.0)
 
 func _spawn_ambient_aircraft() -> void:
@@ -570,6 +580,17 @@ func _spawn_ambient_aircraft() -> void:
 	_disable_mesh_shadows(aircraft)
 	add_child(aircraft)
 	ambient_aircraft = aircraft
+	_aircraft_sound_started = false
+	var flyby_sound_path := "res://assets/audio/civilian_jet_flyby.mp3"
+	ambient_aircraft_audio = AudioStreamPlayer3D.new()
+	ambient_aircraft_audio.name = "CivilianJetFlybyAudio"
+	if ResourceLoader.exists(flyby_sound_path):
+		ambient_aircraft_audio.stream = load(flyby_sound_path)
+	ambient_aircraft_audio.volume_db = -3.0
+	ambient_aircraft_audio.unit_size = 42.0
+	ambient_aircraft_audio.max_distance = 320.0
+	ambient_aircraft_audio.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+	aircraft.add_child(ambient_aircraft_audio)
 
 func _add_personal_car_headlights(vehicle: Node3D) -> void:
 	# Two forward-facing low-beam spots, aligned to the sedan's local -Z direction.
