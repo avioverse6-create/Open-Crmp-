@@ -1,0 +1,419 @@
+extends Node3D
+
+class TouchStick extends Control:
+	signal changed(value: Vector2)
+	var finger := -1
+	var value := Vector2.ZERO
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		queue_redraw()
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			if event.pressed and finger == -1:
+				finger = event.index
+				_update_value(event.position)
+				accept_event()
+			elif not event.pressed and event.index == finger:
+				finger = -1
+				value = Vector2.ZERO
+				changed.emit(value)
+				queue_redraw()
+				accept_event()
+		elif event is InputEventScreenDrag and event.index == finger:
+			_update_value(event.position)
+			accept_event()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			finger = 0 if event.pressed else -1
+			_update_value(event.position if event.pressed else size * 0.5)
+		elif event is InputEventMouseMotion and finger == 0:
+			_update_value(event.position)
+	func _update_value(point: Vector2) -> void:
+		var radius := minf(size.x, size.y) * 0.34
+		value = ((point - size * 0.5) / maxf(radius, 1.0)).limit_length(1.0)
+		changed.emit(value)
+		queue_redraw()
+	func _draw() -> void:
+		var center := size * 0.5
+		var radius := minf(size.x, size.y) * 0.34
+		draw_circle(center, radius + 7.0, Color(0.015, 0.02, 0.025, 0.42))
+		draw_circle(center, radius, Color(0.10, 0.12, 0.14, 0.62))
+		draw_arc(center, radius, 0.0, TAU, 64, Color(0.76, 0.81, 0.84, 0.5), 2.0, true)
+		draw_circle(center + value * radius, radius * 0.42, Color(0.88, 0.91, 0.93, 0.84))
+
+const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const CAR_SCRIPT = preload("res://scripts/traffic_car.gd")
+const BUILDING_PATHS: Array[String] = [
+	"res://assets/models/city/suburban/building_a.glb",
+	"res://assets/models/city/suburban/building_b.glb",
+	"res://assets/models/city/suburban/building_c.glb",
+	"res://assets/models/city/suburban/building_d.glb",
+	"res://assets/models/city/suburban/building_e.glb",
+	"res://assets/models/city/suburban/building_f.glb",
+	"res://assets/models/city/suburban/building_g.glb",
+	"res://assets/models/city/suburban/building_h.glb",
+	"res://assets/models/city/suburban/building_i.glb",
+	"res://assets/models/city/suburban/building_j.glb",
+	"res://assets/models/city/suburban/building_k.glb",
+	"res://assets/models/city/suburban/building_l.glb",
+	"res://assets/models/city/suburban/building_m.glb",
+	"res://assets/models/city/suburban/building_n.glb",
+	"res://assets/models/city/suburban/building_o.glb",
+	"res://assets/models/city/suburban/building_p.glb",
+	"res://assets/models/city/suburban/building_q.glb",
+	"res://assets/models/city/suburban/building_r.glb",
+	"res://assets/models/city/suburban/building_s.glb",
+	"res://assets/models/city/suburban/building_t.glb",
+	"res://assets/models/city/suburban/building_u.glb"
+]
+const GRASS_PROP = preload("res://assets/models/nature/grass.glb")
+const BUSH_PROP = preload("res://assets/models/nature/bush.glb")
+const TREE_PROP = preload("res://assets/models/ipe_amarelo.glb")
+const ROAD_TEXTURE = preload("res://assets/textures/asphalt.svg")
+const SIDEWALK_TEXTURE = preload("res://assets/textures/concrete.svg")
+
+var player: CharacterBody3D
+var personal_car: CharacterBody3D
+var stick: TouchStick
+var hud_layer: CanvasLayer
+var speed_label: Label
+var interaction_button: Button
+var drive_buttons: Array[Button] = []
+var car_model: Node3D
+var camera_zoom_slider: HSlider
+
+func _ready() -> void:
+	_setup_sky_and_sun()
+	_setup_ground_and_roads()
+	_build_settlement()
+	_build_wasteland()
+	_spawn_player()
+	_spawn_personal_car()
+	_setup_mobile_hud()
+	_update_interaction_state()
+
+func _process(_delta: float) -> void:
+	if player == null:
+		return
+	var driving := player.get("active_vehicle") != null
+	if speed_label != null:
+		speed_label.visible = driving
+		if driving:
+			speed_label.text = "%03d" % int(personal_car.get("speed_kmh"))
+	if interaction_button != null:
+		interaction_button.visible = driving or player.global_position.distance_to(personal_car.global_position) < 5.2
+		interaction_button.text = "↗" if not driving else "⇱"
+
+func _setup_sky_and_sun() -> void:
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.19, 0.31, 0.48)
+	sky_material.sky_horizon_color = Color(0.76, 0.78, 0.70)
+	sky_material.ground_bottom_color = Color(0.22, 0.25, 0.19)
+	sky_material.ground_horizon_color = Color(0.63, 0.65, 0.54)
+	sky_material.sun_angle_max = 18.0
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_energy = 0.72
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.68, 0.72, 0.70)
+	environment.fog_density = 0.0018
+	world.environment = environment
+	add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-42.0, -32.0, 0.0)
+	sun.light_energy = 1.1
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 90.0
+	add_child(sun)
+
+func _setup_ground_and_roads() -> void:
+	_add_static_plane("WorldGround", Vector3(0.0, -0.22, 0.0), Vector2(760.0, 300.0), Color(0.38, 0.43, 0.28), null)
+	_add_static_plane("MainRoad", Vector3(0.0, -0.035, 0.0), Vector2(760.0, 10.0), Color.WHITE, ROAD_TEXTURE)
+	_add_static_plane("TownCrossRoad", Vector3(-4.0, -0.025, 0.0), Vector2(10.0, 82.0), Color.WHITE, ROAD_TEXTURE)
+	for side in [-1.0, 1.0]:
+		_add_static_plane("TownSidewalk", Vector3(-4.0, 0.015, side * 7.1), Vector2(82.0, 2.4), Color.WHITE, SIDEWALK_TEXTURE)
+		_add_static_plane("RoadShoulder", Vector3(185.0, -0.02, side * 7.0), Vector2(380.0, 1.6), Color(0.53, 0.48, 0.35), null)
+	# Faded lane markings as a small number of repeated meshes.
+	for x in range(-36, 380, 12):
+		_add_box_visual("RoadDash", Vector3(float(x), 0.018, 0.0), Vector3(5.2, 0.025, 0.12), Color(0.83, 0.76, 0.53), false)
+
+func _build_settlement() -> void:
+	# Two short residential rows, a small store and a recognizable central junction.
+	var slots: Array[Vector3] = [
+		Vector3(-31, 0, -24), Vector3(-15, 0, -24), Vector3(5, 0, -24), Vector3(25, 0, -24),
+		Vector3(-31, 0, 24), Vector3(-15, 0, 24), Vector3(5, 0, 24), Vector3(25, 0, 24),
+		Vector3(-47, 0, -8), Vector3(42, 0, 18), Vector3(42, 0, -18)
+	]
+	for i in range(slots.size()):
+		var path := BUILDING_PATHS[i % BUILDING_PATHS.size()]
+		_spawn_building(path, slots[i], 1.0, i == 1)
+	# Trees, shrubs and roadside grass are instanced sparingly to cap draw calls.
+	for x in [-38.0, -22.0, -2.0, 18.0, 38.0]:
+		_spawn_prop(TREE_PROP, Vector3(x, 0.0, -35.0), 1.0)
+		_spawn_prop(TREE_PROP, Vector3(x, 0.0, 35.0), 1.0)
+	for x in range(-42, 51, 9):
+		_spawn_prop(BUSH_PROP, Vector3(float(x), 0.0, -10.0), 0.75)
+		_spawn_prop(GRASS_PROP, Vector3(float(x) + 2.0, 0.0, 10.0), 0.8)
+
+func _build_wasteland() -> void:
+	# Long open drive with a sequence of distant ridges, rock-colored terrain forms and roadside props.
+	for i in range(9):
+		var x := 85.0 + float(i) * 48.0
+		var ridge_a := _make_hill(Vector3(x, -1.0, -82.0), Vector3(48.0, 23.0 + float(i % 3) * 7.0, 38.0), Color(0.43, 0.39, 0.29))
+		ridge_a.name = "DistantRidgeNorth"
+		var ridge_b := _make_hill(Vector3(x + 18.0, -1.0, 82.0), Vector3(56.0, 29.0 + float(i % 4) * 5.0, 42.0), Color(0.48, 0.42, 0.30))
+		ridge_b.name = "DistantRidgeSouth"
+		if i % 2 == 0:
+			_spawn_prop(BUSH_PROP, Vector3(x, 0.0, -18.0), 0.7)
+			_spawn_prop(GRASS_PROP, Vector3(x + 10.0, 0.0, 17.0), 0.85)
+	# Low-detail distant mountains use smooth meshes and are placed beyond the road visibility band.
+	for i in range(5):
+		_make_hill(Vector3(115.0 + i * 82.0, -5.0, -138.0), Vector3(72.0, 48.0, 45.0), Color(0.39, 0.38, 0.33))
+		_make_hill(Vector3(130.0 + i * 78.0, -5.0, 138.0), Vector3(76.0, 53.0, 48.0), Color(0.42, 0.39, 0.31))
+
+func _spawn_player() -> void:
+	player = CharacterBody3D.new()
+	player.name = "Player"
+	player.set_script(PLAYER_SCRIPT)
+	player.position = Vector3(-8.0, 0.08, 4.0)
+	add_child(player)
+
+func _spawn_personal_car() -> void:
+	var vehicle_path := "res://assets/models/vehicles/realistic_sedan.glb"
+	if not ResourceLoader.exists(vehicle_path):
+		push_warning("Spawn car asset is not present yet. The validation workflow must download realistic_sedan.glb before the scene test.")
+		return
+	personal_car = CharacterBody3D.new()
+	personal_car.name = "PlayerCar"
+	personal_car.set_script(CAR_SCRIPT)
+	personal_car.speed = 0.0
+	personal_car.max_drive_speed = 38.0
+	personal_car.start_x = 3.0
+	personal_car.end_x = 700.0
+	personal_car.lane_z = 4.0
+	personal_car.direction = 1.0
+	add_child(personal_car)
+	var scene := load(vehicle_path) as PackedScene
+	if scene == null:
+		push_error("The personal vehicle GLB could not be loaded.")
+		return
+	car_model = scene.instantiate() as Node3D
+	if car_model == null:
+		push_error("The personal vehicle GLB has no Node3D root.")
+		return
+	car_model.scale = Vector3.ONE * 2.45
+	car_model.position.y = 0.02
+	personal_car.add_child(car_model)
+	personal_car.call("register_vehicle_visual", car_model, 0.72)
+
+func _spawn_building(path: String, at: Vector3, model_scale: float, is_home: bool) -> void:
+	if not ResourceLoader.exists(path):
+		push_warning("Missing settlement building asset: " + path)
+		return
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return
+	var building := StaticBody3D.new()
+	building.name = "PlayerHome" if is_home else "SettlementBuilding"
+	building.position = at
+	var model := scene.instantiate() as Node3D
+	if model == null:
+		building.queue_free()
+		return
+	model.scale = Vector3.ONE * model_scale
+	building.add_child(model)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(11.0, 10.0, 10.0)
+	collision.shape = shape
+	collision.position.y = 5.0
+	building.add_child(collision)
+	add_child(building)
+
+func _spawn_prop(scene: PackedScene, at: Vector3, model_scale: float) -> void:
+	var prop := scene.instantiate() as Node3D
+	if prop == null:
+		return
+	prop.position = at
+	prop.scale = Vector3.ONE * model_scale
+	add_child(prop)
+
+func _add_static_plane(label: String, at: Vector3, dimensions: Vector2, tint: Color, texture: Texture2D) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = at
+	var mesh_instance := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = dimensions
+	mesh_instance.mesh = plane
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	if texture != null:
+		material.albedo_texture = texture
+		material.uv1_scale = Vector3(dimensions.x / 7.0, dimensions.y / 7.0, 1.0)
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	material.roughness = 1.0
+	mesh_instance.material_override = material
+	body.add_child(mesh_instance)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(dimensions.x, 0.2, dimensions.y)
+	collision.shape = shape
+	collision.position.y = -0.1
+	body.add_child(collision)
+	add_child(body)
+
+func _add_box_visual(label: String, at: Vector3, dimensions: Vector3, tint: Color, solid: bool) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimensions
+	mesh_instance.mesh = box
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.94
+	mesh_instance.material_override = material
+	mesh_instance.position = at
+	add_child(mesh_instance)
+
+func _make_hill(at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
+	var hill := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radial_segments = 32
+	sphere.rings = 16
+	sphere.radius = 1.0
+	sphere.height = 2.0
+	hill.mesh = sphere
+	hill.position = at
+	hill.scale = dimensions
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 1.0
+	hill.material_override = material
+	add_child(hill)
+	return hill
+
+func _setup_mobile_hud() -> void:
+	hud_layer = CanvasLayer.new()
+	hud_layer.layer = 12
+	add_child(hud_layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	hud_layer.add_child(root)
+
+	stick = TouchStick.new()
+	stick.position = Vector2(26.0, -188.0)
+	stick.size = Vector2(164.0, 164.0)
+	stick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	stick.changed.connect(_on_stick_changed)
+	root.add_child(stick)
+
+	var jump := _make_round_button(root, "↑", Vector2(-104.0, -112.0), Vector2(72.0, 72.0), Control.PRESET_BOTTOM_RIGHT)
+	jump.pressed.connect(func(): player.set("mobile_jump_requested", true))
+	var run := _make_round_button(root, "»", Vector2(-188.0, -82.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
+	run.button_down.connect(func(): player.set("mobile_run", true))
+	run.button_up.connect(func(): player.set("mobile_run", false))
+	interaction_button = _make_round_button(root, "↗", Vector2(-28.0, -202.0), Vector2(66.0, 66.0), Control.PRESET_BOTTOM_RIGHT)
+	interaction_button.pressed.connect(_on_interact_pressed)
+	interaction_button.visible = false
+
+	var gas := _make_round_button(root, "▲", Vector2(-196.0, -174.0), Vector2(68.0, 68.0), Control.PRESET_BOTTOM_RIGHT)
+	var brake := _make_round_button(root, "▼", Vector2(-276.0, -92.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
+	var left := _make_round_button(root, "◀", Vector2(-116.0, -94.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
+	var right := _make_round_button(root, "▶", Vector2(-42.0, -94.0), Vector2(58.0, 58.0), Control.PRESET_BOTTOM_RIGHT)
+	gas.button_down.connect(func(): _car_throttle(1.0))
+	gas.button_up.connect(func(): _car_throttle(0.0))
+	brake.button_down.connect(func(): _car_brake(true))
+	brake.button_up.connect(func(): _car_brake(false))
+	left.button_down.connect(func(): _car_steer(-1.0))
+	left.button_up.connect(func(): _car_steer(0.0))
+	right.button_down.connect(func(): _car_steer(1.0))
+	right.button_up.connect(func(): _car_steer(0.0))
+	drive_buttons = [gas, brake, left, right]
+	for button in drive_buttons:
+		button.visible = false
+
+	speed_label = Label.new()
+	speed_label.position = Vector2(-126.0, 28.0)
+	speed_label.size = Vector2(100.0, 48.0)
+	speed_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	speed_label.add_theme_font_size_override("font_size", 32)
+	speed_label.add_theme_color_override("font_color", Color(0.95, 0.96, 0.93))
+	root.add_child(speed_label)
+	speed_label.visible = false
+
+	camera_zoom_slider = HSlider.new()
+	camera_zoom_slider.min_value = 2.5
+	camera_zoom_slider.max_value = 7.5
+	camera_zoom_slider.step = 0.25
+	camera_zoom_slider.value = 4.2
+	camera_zoom_slider.position = Vector2(-170.0, 88.0)
+	camera_zoom_slider.size = Vector2(140.0, 28.0)
+	camera_zoom_slider.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	camera_zoom_slider.value_changed.connect(func(value: float): player.call("set_camera_distance", value))
+	root.add_child(camera_zoom_slider)
+
+func _make_round_button(parent: Control, glyph: String, offset: Vector2, dimensions: Vector2, preset: Control.LayoutPreset) -> Button:
+	var button := Button.new()
+	button.text = glyph
+	button.size = dimensions
+	button.position = offset
+	button.set_anchors_preset(preset)
+	button.add_theme_font_size_override("font_size", 26)
+	button.add_theme_color_override("font_color", Color(0.96, 0.97, 0.98))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.035, 0.045, 0.055, 0.72)
+	normal.border_color = Color(0.78, 0.83, 0.86, 0.42)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(36)
+	normal.content_margin_left = 4
+	normal.content_margin_right = 4
+	normal.content_margin_top = 4
+	normal.content_margin_bottom = 4
+	button.add_theme_stylebox_override("normal", normal)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.24, 0.29, 0.31, 0.9)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("hover", normal)
+	parent.add_child(button)
+	return button
+
+func _on_stick_changed(value: Vector2) -> void:
+	if player != null:
+		player.call("set_mobile_input", value)
+
+func _on_interact_pressed() -> void:
+	if player == null or personal_car == null:
+		return
+	if player.get("active_vehicle") != null:
+		player.call("exit_vehicle")
+	elif player.global_position.distance_to(personal_car.global_position) <= 5.2:
+		player.call("enter_vehicle", personal_car)
+	_update_drive_ui()
+
+func _update_interaction_state() -> void:
+	_update_drive_ui()
+
+func _update_drive_ui() -> void:
+	var driving := player != null and player.get("active_vehicle") != null
+	for button in drive_buttons:
+		button.visible = driving
+	if stick != null:
+		stick.visible = not driving
+
+func _car_throttle(value: float) -> void:
+	if personal_car != null and player.get("active_vehicle") == personal_car:
+		personal_car.call("set_mobile_throttle", value)
+
+func _car_brake(value: bool) -> void:
+	if personal_car != null and player.get("active_vehicle") == personal_car:
+		personal_car.call("set_mobile_brake", value)
+
+func _car_steer(value: float) -> void:
+	if personal_car != null and player.get("active_vehicle") == personal_car:
+		personal_car.call("set_mobile_steer", value)
