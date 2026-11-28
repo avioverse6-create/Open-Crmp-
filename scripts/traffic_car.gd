@@ -13,8 +13,14 @@ var direction: float = 1.0
 var is_player_driven: bool = false
 var drive_speed: float = 0.0
 var gravity: float = 24.0
-var vehicle_wheels: Array[Node3D] = []
+var vehicle_wheels: Array[Dictionary] = []
 var vehicle_wheel_radius: float = 0.45
+var vehicle_visual: Node3D
+var vehicle_visual_base_position := Vector3.ZERO
+var vehicle_visual_base_rotation := Vector3.ZERO
+var _previous_drive_speed := 0.0
+var _suspension_clock := 0.0
+var _collision_shape: CollisionShape3D
 var engine_audio: AudioStreamPlayer3D
 var passby_audio: AudioStreamPlayer3D
 var _last_listener_distance := INF
@@ -59,18 +65,58 @@ func _update_mobile_control_state() -> void:
 	mobile_drive_controls_active = absf(mobile_steer) > 0.01 or absf(mobile_throttle) > 0.01 or mobile_brake
 
 func register_vehicle_visual(model: Node3D, wheel_radius: float = 0.45) -> void:
+	vehicle_visual = model
+	vehicle_visual_base_position = model.position
+	vehicle_visual_base_rotation = model.rotation
 	vehicle_wheels.clear()
 	vehicle_wheel_radius = maxf(wheel_radius, 0.1)
 	for node in model.find_children("*", "Node3D", true, false):
-		if String(node.name).to_lower().begins_with("wheel"):
-			vehicle_wheels.append(node)
+		var node_name := String(node.name).to_lower()
+		if node_name.contains("wheel") or node_name.contains("tire") or node_name.contains("tyre"):
+			vehicle_wheels.append({
+				"node": node,
+				"base_rotation": node.rotation,
+				"front": node_name.contains("front") or node_name.contains("_fl") or node_name.contains("_fr")
+			})
+
+func configure_vehicle_bounds(size: Vector3) -> void:
+	if _collision_shape == null:
+		return
+	var shape := _collision_shape.shape as BoxShape3D
+	if shape == null:
+		shape = BoxShape3D.new()
+		_collision_shape.shape = shape
+	shape.size = Vector3(
+		clampf(size.x * 0.90, 1.55, 2.25),
+		clampf(size.y * 0.78, 1.05, 1.65),
+		clampf(size.z * 0.90, 3.65, 5.05)
+	)
+	_collision_shape.position = Vector3(0.0, shape.size.y * 0.5, 0.0)
 
 func _spin_wheels(delta: float, signed_speed: float) -> void:
 	if vehicle_wheels.is_empty():
 		return
 	var angle := signed_speed * delta / vehicle_wheel_radius
-	for wheel in vehicle_wheels:
+	for wheel_info in vehicle_wheels:
+		var wheel := wheel_info["node"] as Node3D
+		if not is_instance_valid(wheel):
+			continue
+		wheel.rotation = wheel_info["base_rotation"]
+		if bool(wheel_info["front"]):
+			wheel.rotate_object_local(Vector3.UP, -mobile_steer * 0.30 if is_player_driven else 0.0)
 		wheel.rotate_object_local(Vector3.RIGHT, angle)
+
+func _update_vehicle_visual(delta: float) -> void:
+	if vehicle_visual == null or not is_instance_valid(vehicle_visual):
+		return
+	_suspension_clock += delta * (2.0 + absf(speed_kmh) * 0.08)
+	var speed_change := drive_speed - _previous_drive_speed
+	_previous_drive_speed = drive_speed
+	var pitch := clampf(-speed_change * 0.0035, -0.055, 0.055) if is_player_driven else 0.0
+	var roll := -mobile_steer * 0.025 if is_player_driven else 0.0
+	var suspension := absf(sin(_suspension_clock)) * 0.012 if speed_kmh > 2.0 else 0.0
+	vehicle_visual.position = vehicle_visual_base_position + Vector3(0.0, suspension, 0.0)
+	vehicle_visual.rotation = vehicle_visual_base_rotation + Vector3(pitch, 0.0, roll)
 
 var vertical_traffic := false
 var lane_x := 0.0
@@ -91,6 +137,7 @@ func _ready() -> void:
 	shape.size = Vector3(2.35, 1.65, 4.7)
 	collision.shape = shape
 	collision.position.y = 0.82
+	_collision_shape = collision
 	add_child(collision)
 
 	var engine_path := "res://assets/audio/car_engine_loop.wav"
@@ -171,6 +218,7 @@ func _physics_process(delta: float) -> void:
 		_update_passby_audio()
 		_audio_update_timer = 0.12
 	_update_vehicle_camera_collision(delta)
+	_update_vehicle_visual(delta)
 
 
 func _try_begin_traffic_turn() -> void:
