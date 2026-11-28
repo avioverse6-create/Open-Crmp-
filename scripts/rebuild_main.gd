@@ -234,6 +234,7 @@ func _spawn_personal_car() -> void:
 	if car_model == null:
 		push_error("The personal vehicle GLB has no Node3D root.")
 		return
+	_strip_empty_mesh_instances(car_model)
 	car_model.scale = Vector3.ONE * 2.45
 	car_model.position.y = 0.02
 	personal_car.add_child(car_model)
@@ -253,6 +254,7 @@ func _spawn_building(path: String, at: Vector3, model_scale: float, is_home: boo
 	if model == null:
 		building.queue_free()
 		return
+	_strip_empty_mesh_instances(model)
 	model.scale = Vector3.ONE * model_scale
 	building.add_child(model)
 	var collision := CollisionShape3D.new()
@@ -267,6 +269,7 @@ func _spawn_prop(scene: PackedScene, at: Vector3, model_scale: float) -> void:
 	var prop := scene.instantiate() as Node3D
 	if prop == null:
 		return
+	_strip_empty_mesh_instances(prop)
 	prop.position = at
 	prop.scale = Vector3.ONE * model_scale
 	add_child(prop)
@@ -280,9 +283,16 @@ func _spawn_optional_prop(path: String, at: Vector3, model_scale: float) -> void
 	var instance := packed.instantiate() as Node3D
 	if instance == null:
 		return
+	_strip_empty_mesh_instances(instance)
 	instance.position = at
 	instance.scale = Vector3.ONE * model_scale
 	add_child(instance)
+
+func _strip_empty_mesh_instances(root: Node) -> void:
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node != null and mesh_node.mesh == null:
+			mesh_node.free()
 
 func _add_static_plane(label: String, at: Vector3, dimensions: Vector2, tint: Color, texture: Texture2D) -> void:
 	var body := StaticBody3D.new()
