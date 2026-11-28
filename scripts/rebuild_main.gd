@@ -180,6 +180,13 @@ func _build_settlement() -> void:
 	for x in range(-42, 51, 9):
 		_spawn_prop(BUSH_PROP, Vector3(float(x), 0.0, -10.0), 0.75)
 		_spawn_prop(GRASS_PROP, Vector3(float(x) + 2.0, 0.0, 10.0), 0.8)
+	# Street furniture from the compact city kit adds scale and recognizable town details.
+	for x in [-34.0, -14.0, 10.0, 30.0, 46.0]:
+		_spawn_optional_prop("res://assets/models/vinish_city/street-light.glb", Vector3(x, 0.0, -8.8), 1.0)
+		_spawn_optional_prop("res://assets/models/vinish_city/street-light.glb", Vector3(x, 0.0, 8.8), 1.0)
+	_spawn_optional_prop("res://assets/models/vinish_city/traffic-signal.glb", Vector3(-4.0, 0.0, -9.0), 1.0)
+	_spawn_optional_prop("res://assets/models/vinish_city/fire-hydrant.glb", Vector3(-23.0, 0.0, -8.5), 1.0)
+	_spawn_optional_prop("res://assets/models/vinish_city/fire-hydrant.glb", Vector3(22.0, 0.0, 8.5), 1.0)
 
 func _build_wasteland() -> void:
 	# Long open drive with a sequence of distant ridges, rock-colored terrain forms and roadside props.
@@ -263,6 +270,19 @@ func _spawn_prop(scene: PackedScene, at: Vector3, model_scale: float) -> void:
 	prop.position = at
 	prop.scale = Vector3.ONE * model_scale
 	add_child(prop)
+
+func _spawn_optional_prop(path: String, at: Vector3, model_scale: float) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return
+	var instance := packed.instantiate() as Node3D
+	if instance == null:
+		return
+	instance.position = at
+	instance.scale = Vector3.ONE * model_scale
+	add_child(instance)
 
 func _add_static_plane(label: String, at: Vector3, dimensions: Vector2, tint: Color, texture: Texture2D) -> void:
 	var body := StaticBody3D.new()
