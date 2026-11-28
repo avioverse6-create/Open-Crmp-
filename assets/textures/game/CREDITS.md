@@ -25,4 +25,9 @@ The existing SVG files remain as local-editor fallbacks only when the CC0 downlo
 - Road surface: **Asphalt Road Texture Free** by ForKotLow, CC0, OpenGameArt: https://opengameart.org/content/asphalt-road-texture-free
 - Desert ground: **Simple Seamless tiles of dirt and sand** by LuminousDragonGames, Sand1 tile, CC0, OpenGameArt: https://opengameart.org/content/simple-seamless-tiles-of-dirt-and-sand
 
-The build pipeline resizes the source diffuse maps to a maximum of 1024 px and stores optimized JPEG copies for Android. The original source files remain credited to their authors.
+The build pipeline resizes source diffuse maps to a maximum of 2048 px and stores optimized JPEG copies for Android. The original source files remain credited to their authors.
+
+- **Poly Haven — Asphalt 01**, CC0: https://polyhaven.com/a/asphalt_01
+  - Optional 2K diffuse source, replaces the lower-resolution asphalt diffuse map when available.
+- **Poly Haven — Sand 01**, CC0: https://polyhaven.com/a/sand_01
+  - Optional 2K diffuse source, replaces the lower-resolution sand diffuse map when available.
