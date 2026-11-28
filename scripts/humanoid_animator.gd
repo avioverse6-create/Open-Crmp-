@@ -170,18 +170,29 @@ func update(delta: float, moving: bool, running: bool) -> void:
 func _apply_arm_swing(delta: float, moving: bool, running: bool) -> void:
 	if moving:
 		_phase = fposmod(_phase + delta * (10.4 if running else 7.2), TAU)
-	var swing := sin(_phase) * (0.62 if running else 0.42) if moving else 0.0
-	var left_elbow := 0.12 + maxf(0.0, -sin(_phase)) * 0.16 if moving else 0.10
-	var right_elbow := 0.12 + maxf(0.0, sin(_phase)) * 0.16 if moving else 0.10
+	var swing := sin(_phase) * (0.72 if running else 0.52) if moving else 0.0
+	var left_elbow := 0.18 + maxf(0.0, -sin(_phase)) * 0.22 if moving else 0.12
+	var right_elbow := 0.18 + maxf(0.0, sin(_phase)) * 0.22 if moving else 0.12
 	for rig in _rigs:
 		var skeleton := rig["skeleton"] as Skeleton3D
 		if not is_instance_valid(skeleton):
 			continue
 		var bones: Dictionary = rig["bones"]
-		_set_pose(skeleton, bones, "mixamorigLeftArm", swing, Vector3.UP)
-		_set_pose(skeleton, bones, "mixamorigRightArm", -swing, Vector3.UP)
-		_set_pose(skeleton, bones, "mixamorigLeftForeArm", left_elbow, Vector3.FORWARD)
-		_set_pose(skeleton, bones, "mixamorigRightForeArm", right_elbow, Vector3.FORWARD)
+		# Apply the gait as an additive layer on top of the imported Mixamo pose.
+		# The old code reset both arms to their bind pose every frame, erasing the
+		# authored arm tracks and leaving the character's hands frozen.
+		_add_pose_rotation(skeleton, bones, "mixamorigLeftArm", swing, Vector3.FORWARD)
+		_add_pose_rotation(skeleton, bones, "mixamorigRightArm", -swing, Vector3.FORWARD)
+		_add_pose_rotation(skeleton, bones, "mixamorigLeftForeArm", left_elbow, Vector3.RIGHT)
+		_add_pose_rotation(skeleton, bones, "mixamorigRightForeArm", right_elbow, Vector3.RIGHT)
+
+func _add_pose_rotation(skeleton: Skeleton3D, bones: Dictionary, bone_name: String, angle: float, axis: Vector3) -> void:
+	if not bones.has(bone_name):
+		return
+	var info: Dictionary = bones[bone_name]
+	var index: int = info["index"]
+	var current := skeleton.get_bone_pose_rotation(index)
+	skeleton.set_bone_pose_rotation(index, current * Quaternion(axis.normalized(), angle))
 
 func _set_pose(skeleton: Skeleton3D, bones: Dictionary, bone_name: String, angle: float, axis: Vector3 = Vector3.RIGHT) -> void:
 	if not bones.has(bone_name):
