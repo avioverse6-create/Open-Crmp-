@@ -94,6 +94,11 @@ func _create_selected_character() -> void:
 		push_error("Selected character model could not be instantiated.")
 		return
 	visual_root.add_child(character)
+	call_deferred("_bind_character_animator", character)
+
+func _bind_character_animator(character: Node3D) -> void:
+	if not is_instance_valid(character) or not character.is_inside_tree():
+		return
 	humanoid_animator = preload("res://scripts/humanoid_animator.gd").new()
 	humanoid_animator.bind(character)
 
