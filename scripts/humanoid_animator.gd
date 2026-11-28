@@ -69,7 +69,7 @@ func bind(character_root: Node) -> void:
 		var animation_name := ""
 		if normalized_name.contains("idle"):
 			animation_name = "idle"
-		elif normalized_name.contains("walk") or normalized_name.contains("strafe") or normalized_name.contains("side"):
+		elif normalized_name.contains("walk"):
 			animation_name = "walk"
 		elif normalized_name.contains("run"):
 			animation_name = "run"
