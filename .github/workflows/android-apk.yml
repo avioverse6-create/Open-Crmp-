@@ -5,9 +5,6 @@ on:
   push:
     branches:
       - gta-sa-rebuild
-  push:
-    branches:
-      - gta-sa-rebuild
 
 permissions:
   contents: read
