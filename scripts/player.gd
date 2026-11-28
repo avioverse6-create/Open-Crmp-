@@ -70,8 +70,8 @@ func _ready() -> void:
 	camera_pivot = Node3D.new()
 	camera_pivot.name = "IndependentCameraPivot"
 	camera_pivot.top_level = true
-	camera_pivot.global_position = global_position + Vector3(0, 1.55, 0)
 	add_child(camera_pivot)
+	camera_pivot.global_position = global_position + Vector3(0, 1.55, 0)
 	camera = Camera3D.new()
 	camera.position = Vector3(0, 0.72, camera_distance)
 	camera.rotation_degrees.x = -8.0
@@ -93,8 +93,15 @@ func _create_selected_character() -> void:
 	if character == null:
 		push_error("Selected character model could not be instantiated.")
 		return
+	_strip_empty_mesh_instances(character)
 	visual_root.add_child(character)
 	call_deferred("_bind_character_animator", character)
+
+func _strip_empty_mesh_instances(root: Node) -> void:
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node != null and mesh_node.mesh == null:
+			mesh_node.free()
 
 func _bind_character_animator(character: Node3D) -> void:
 	if not is_instance_valid(character) or not character.is_inside_tree():
