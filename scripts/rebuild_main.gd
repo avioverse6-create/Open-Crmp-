@@ -216,6 +216,94 @@ func _build_wasteland() -> void:
 		_make_hill(Vector3(120.0 + i * 88.0, -5.0, 138.0), Vector3(76.0, 53.0, 48.0), Color(0.42, 0.39, 0.31))
 	# A highway sign is a recognizable landmark at the transition out of town.
 	_spawn_optional_prop("res://assets/models/city/roads/sign-highway.glb", Vector3(61.0, 0.0, -8.0), 0.85)
+	_build_roadside_landmarks()
+
+func _build_roadside_landmarks() -> void:
+	# Utility poles and sagging cable runs give the long road a lived-in scale.
+	for x in range(92, 610, 64):
+		var pole_x := float(x)
+		var pole_z := -19.0
+		_add_cylinder_visual("UtilityPole", Vector3(pole_x, 5.2, pole_z), 0.20, 10.4, Color(0.30, 0.24, 0.17))
+		_add_box_visual("PoleCrossarm", Vector3(pole_x, 9.5, pole_z), Vector3(2.4, 0.16, 0.18), Color(0.26, 0.22, 0.17), false)
+		_add_box_visual("PoleInsulator", Vector3(pole_x - 0.78, 9.72, pole_z), Vector3(0.12, 0.35, 0.12), Color(0.60, 0.57, 0.48), false)
+		_add_box_visual("PoleInsulator", Vector3(pole_x + 0.78, 9.72, pole_z), Vector3(0.12, 0.35, 0.12), Color(0.60, 0.57, 0.48), false)
+		if x < 610:
+			_add_cylinder_between("PowerCable", Vector3(pole_x + 1.0, 9.5, pole_z), Vector3(pole_x + 65.0, 9.5, pole_z), 0.035, Color(0.12, 0.12, 0.11))
+	# A distant water tower acts as a strong navigation landmark without heavy assets.
+	_add_cylinder_visual("WaterTowerLeg", Vector3(505.0, 5.0, 49.0), 0.24, 10.0, Color(0.34, 0.31, 0.25))
+	_add_cylinder_visual("WaterTowerLeg", Vector3(515.0, 5.0, 49.0), 0.24, 10.0, Color(0.34, 0.31, 0.25))
+	_add_cylinder_visual("WaterTowerLeg", Vector3(505.0, 5.0, 59.0), 0.24, 10.0, Color(0.34, 0.31, 0.25))
+	_add_cylinder_visual("WaterTowerLeg", Vector3(515.0, 5.0, 59.0), 0.24, 10.0, Color(0.34, 0.31, 0.25))
+	_add_cylinder_visual("WaterTowerTank", Vector3(510.0, 11.0, 54.0), 4.8, 4.0, Color(0.48, 0.51, 0.45))
+	_add_cylinder_visual("WaterTowerCap", Vector3(510.0, 13.2, 54.0), 4.9, 0.35, Color(0.34, 0.38, 0.34))
+	_add_box_visual("WaterTowerBrace", Vector3(510.0, 3.2, 54.0), Vector3(10.0, 0.16, 0.16), Color(0.28, 0.27, 0.23), false)
+	# Roadside rock groups break up the repeating dirt patches and flat horizon.
+	for i in range(18):
+		var x := 88.0 + float(i) * 29.0
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var z := side * (28.0 + float(i % 4) * 5.0)
+		_add_rock_cluster(Vector3(x, -0.05, z), 1.0 + float(i % 3) * 0.28)
+	# A small abandoned bus stop on the shoulder gives the route a human scale.
+	_add_box_visual("BusStopRoof", Vector3(168.0, 2.65, 16.0), Vector3(5.2, 0.22, 2.4), Color(0.35, 0.34, 0.29), false)
+	_add_box_visual("BusStopBack", Vector3(168.0, 1.45, 17.0), Vector3(5.0, 2.2, 0.12), Color(0.43, 0.42, 0.36), false)
+	_add_box_visual("BusStopBench", Vector3(168.0, 0.62, 16.0), Vector3(3.2, 0.18, 0.55), Color(0.25, 0.22, 0.18), false)
+	for x in [166.0, 170.0]:
+		_add_box_visual("BusStopPost", Vector3(x, 1.3, 15.0), Vector3(0.12, 2.6, 0.12), Color(0.22, 0.23, 0.21), false)
+
+func _add_rock_cluster(center: Vector3, scale_factor: float) -> void:
+	var shapes := [Vector3(2.8, 1.4, 2.1), Vector3(1.9, 1.8, 1.7), Vector3(2.2, 1.1, 2.6)]
+	for i in range(shapes.size()):
+		var rock := MeshInstance3D.new()
+		rock.name = "WastelandRock"
+		var mesh := SphereMesh.new()
+		mesh.radial_segments = 12
+		mesh.rings = 8
+		rock.mesh = mesh
+		rock.scale = shapes[i] * scale_factor
+		rock.position = center + Vector3(float(i - 1) * 1.5, shapes[i].y * 0.34 * scale_factor, float((i % 2) * 1.4))
+		rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = [Color(0.43, 0.38, 0.29), Color(0.50, 0.44, 0.33), Color(0.36, 0.34, 0.29)][i]
+		mat.roughness = 1.0
+		rock.material_override = mat
+		add_child(rock)
+
+func _add_cylinder_visual(label: String, at: Vector3, radius: float, height: float, tint: Color) -> void:
+	var node := MeshInstance3D.new()
+	node.name = label
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = 8
+	node.mesh = mesh
+	node.position = at
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 1.0
+	node.material_override = material
+	add_child(node)
+
+func _add_cylinder_between(label: String, from: Vector3, to: Vector3, radius: float, tint: Color) -> void:
+	var delta := to - from
+	var node := MeshInstance3D.new()
+	node.name = label
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = delta.length()
+	mesh.radial_segments = 6
+	node.mesh = mesh
+	node.position = (from + to) * 0.5
+	node.look_at(to, Vector3.UP)
+	node.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 1.0
+	node.material_override = material
+	add_child(node)
 
 func _spawn_player() -> void:
 	player = CharacterBody3D.new()
