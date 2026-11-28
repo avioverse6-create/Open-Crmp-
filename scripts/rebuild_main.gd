@@ -289,11 +289,11 @@ func _spawn_optional_prop(path: String, at: Vector3, model_scale: float) -> void
 	add_child(instance)
 
 func _strip_empty_mesh_instances(root: Node) -> void:
-	for node in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh_node := node as MeshInstance3D
-		if mesh_node != null and mesh_node.mesh == null:
-			mesh_node.free()
-
+	for child in root.get_children():
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh == null:
+			child.free()
+		else:
+			_strip_empty_mesh_instances(child)
 func _add_static_plane(label: String, at: Vector3, dimensions: Vector2, tint: Color, texture: Texture2D) -> void:
 	var body := StaticBody3D.new()
 	body.name = label
