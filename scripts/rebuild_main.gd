@@ -667,9 +667,11 @@ func _car_steer(value: float) -> void:
 func _build_roadside_service_stop() -> void:
 	# Compact rural service stop: shop, canopy, pumps and a tall sign.
 	var base := Vector3(278.0, 0.0, 22.0)
+	_add_decorative_plane("ServiceAccessLane", Vector3(base.x, -0.19, 13.0), Vector2(16.0, 13.0), ROAD_TEXTURE, Color(0.86, 0.84, 0.77))
 	_add_decorative_plane("ServiceStopApron", Vector3(base.x, -0.185, base.z), Vector2(30.0, 23.0), SIDEWALK_TEXTURE, Color(0.76, 0.72, 0.62))
 	# Small roadside shop volume and contrasting roof fascia.
 	_add_box_visual("ServiceShop", base + Vector3(7.0, 2.0, 8.0), Vector3(10.0, 4.0, 7.0), Color(0.62, 0.56, 0.43), false)
+	_add_static_box_collision("ServiceShopCollision", base + Vector3(7.0, 2.0, 8.0), Vector3(10.0, 4.0, 7.0))
 	_add_box_visual("ServiceShopRoof", base + Vector3(7.0, 4.15, 8.0), Vector3(10.8, 0.38, 7.8), Color(0.22, 0.25, 0.24), false)
 	_add_box_visual("ServiceShopFront", base + Vector3(1.88, 2.0, 8.0), Vector3(0.12, 2.15, 4.6), Color(0.13, 0.19, 0.20), false)
 	_add_box_visual("ServiceShopWindowLeft", base + Vector3(1.78, 2.1, 6.85), Vector3(0.08, 1.55, 1.45), Color(0.28, 0.39, 0.40), false)
@@ -684,10 +686,12 @@ func _build_roadside_service_stop() -> void:
 	_add_world_sign_text("OPEN 24H", base + Vector3(1.60, 3.22, 8.0), 22, Color(0.76, 0.25, 0.15))
 	# Broad canopy with four slim supports; no dynamic lights or physics bodies.
 	_add_box_visual("FuelCanopy", base + Vector3(-5.0, 4.3, -1.0), Vector3(15.0, 0.38, 11.0), Color(0.68, 0.65, 0.55), false)
+	_add_static_box_collision("FuelCanopyCollision", base + Vector3(-5.0, 4.3, -1.0), Vector3(15.0, 0.38, 11.0))
 	_add_box_visual("FuelCanopyTrim", base + Vector3(-5.0, 4.05, -1.0), Vector3(15.2, 0.18, 0.34), Color(0.70, 0.25, 0.16), false)
 	for dx in [-11.2, 1.2]:
 		for dz in [-5.0, 3.0]:
 			_add_box_visual("FuelCanopyColumn", base + Vector3(dx, 2.0, dz), Vector3(0.32, 4.0, 0.32), Color(0.40, 0.40, 0.36), false)
+			_add_static_box_collision("FuelCanopyColumnCollision", base + Vector3(dx, 2.0, dz), Vector3(0.32, 4.0, 0.32))
 	# Three simple pump silhouettes with a dark screen and red lower housing.
 	for i in range(3):
 		var pump_x := base.x - 10.0 + float(i) * 4.8
@@ -746,6 +750,17 @@ func _build_roadside_service_stop() -> void:
 		_add_box_visual("ServiceFencePost", Vector3(fence_x, 0.72, base.z + 13.0), Vector3(0.18, 1.44, 0.18), Color(0.34, 0.31, 0.25), false)
 	_add_box_visual("ServiceFenceRail", Vector3(base.x, 0.95, base.z + 13.0), Vector3(30.0, 0.12, 0.12), Color(0.34, 0.31, 0.25), false)
 
+
+func _add_static_box_collision(label: String, at: Vector3, dimensions: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = at
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 func _add_world_sign_text(value: String, at: Vector3, size_px: int, tint: Color) -> void:
 	var label := Label3D.new()
