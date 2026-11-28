@@ -110,6 +110,9 @@ var _chat_feed_timer := 18.0
 var _chat_feed_index := 0
 var _screen_mode_4_3 := false
 var _last_driving_state := false
+var ambient_aircraft: Node3D
+var _aircraft_timer := 32.0
+var _aircraft_direction := 1.0
 
 func _ready() -> void:
 	_load_game_textures()
@@ -125,6 +128,7 @@ func _ready() -> void:
 	_update_interaction_state()
 
 func _process(_delta: float) -> void:
+	_update_ambient_aircraft(_delta)
 	if player == null:
 		return
 	var driving := player.get("active_vehicle") != null
@@ -531,6 +535,41 @@ func _spawn_traffic_car(vehicle_scene: PackedScene, start_x: float, lane_z: floa
 	var fitted_size := _fit_vehicle_visual(visual, 4.65)
 	traffic_car.call("configure_vehicle_bounds", fitted_size)
 	traffic_car.call("register_vehicle_visual", visual, 0.38)
+
+func _update_ambient_aircraft(delta: float) -> void:
+	if ambient_aircraft == null or not is_instance_valid(ambient_aircraft):
+		ambient_aircraft = null
+		_aircraft_timer -= delta
+		if _aircraft_timer <= 0.0:
+			_spawn_ambient_aircraft()
+		return
+	ambient_aircraft.position.x += _aircraft_direction * 31.0 * delta
+	if (_aircraft_direction > 0.0 and ambient_aircraft.position.x > 360.0) or (_aircraft_direction < 0.0 and ambient_aircraft.position.x < -360.0):
+		ambient_aircraft.queue_free()
+		ambient_aircraft = null
+		_aircraft_timer = randf_range(72.0, 112.0)
+
+func _spawn_ambient_aircraft() -> void:
+	var aircraft_path := "res://assets/models/aircraft/regional_jet.glb"
+	if not ResourceLoader.exists(aircraft_path):
+		_aircraft_timer = 24.0
+		return
+	var packed := load(aircraft_path) as PackedScene
+	if packed == null:
+		_aircraft_timer = 24.0
+		return
+	_aircraft_direction = 1.0 if randi() % 2 == 0 else -1.0
+	var aircraft := packed.instantiate() as Node3D
+	if aircraft == null:
+		_aircraft_timer = 24.0
+		return
+	aircraft.name = "DistantRegionalJet"
+	aircraft.scale = Vector3.ONE
+	aircraft.position = Vector3(-360.0 if _aircraft_direction > 0.0 else 360.0, 112.0, -118.0)
+	aircraft.rotation.y = -PI * 0.5 if _aircraft_direction > 0.0 else PI * 0.5
+	_disable_mesh_shadows(aircraft)
+	add_child(aircraft)
+	ambient_aircraft = aircraft
 
 func _add_personal_car_headlights(vehicle: Node3D) -> void:
 	# Two forward-facing low-beam spots, aligned to the sedan's local -Z direction.
