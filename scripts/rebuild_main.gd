@@ -148,7 +148,7 @@ func _setup_sky_and_sun() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42.0, -32.0, 0.0)
 	sun.light_energy = 1.1
-	sun.shadow_enabled = true
+	sun.shadow_enabled = false
 	sun.directional_shadow_max_distance = 90.0
 	add_child(sun)
 
@@ -339,6 +339,7 @@ func _spawn_personal_car() -> void:
 		push_error("The personal vehicle GLB has no Node3D root.")
 		return
 	_strip_empty_mesh_instances(car_model)
+	_disable_mesh_shadows(car_model)
 	car_model.scale = Vector3.ONE * 2.45
 	car_model.position.y = 0.02
 	personal_car.add_child(car_model)
@@ -372,6 +373,7 @@ func _spawn_traffic_car(vehicle_scene: PackedScene, start_x: float, lane_z: floa
 		traffic_car.queue_free()
 		return
 	_strip_empty_mesh_instances(visual)
+	_disable_mesh_shadows(visual)
 	visual.scale = Vector3.ONE * 2.45
 	visual.position.y = 0.02
 	traffic_car.add_child(visual)
@@ -392,6 +394,7 @@ func _spawn_building(path: String, at: Vector3, model_scale: float, is_home: boo
 		building.queue_free()
 		return
 	_strip_empty_mesh_instances(model)
+	_disable_mesh_shadows(model)
 	model.scale = Vector3.ONE * model_scale
 	building.add_child(model)
 	var collision := CollisionShape3D.new()
