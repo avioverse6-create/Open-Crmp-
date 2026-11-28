@@ -167,13 +167,13 @@ func _setup_ground_and_roads() -> void:
 func _build_settlement() -> void:
 	# Two short residential rows, a small store and a recognizable central junction.
 	var slots: Array[Vector3] = [
-		Vector3(-48, 0, -25), Vector3(-30, 0, -25), Vector3(-12, 0, -25), Vector3(12, 0, -25), Vector3(30, 0, -25), Vector3(48, 0, -25),
+		Vector3(-15, 0, -25), Vector3(-48, 0, -25), Vector3(-30, 0, -25), Vector3(-12, 0, -25), Vector3(12, 0, -25), Vector3(30, 0, -25), Vector3(48, 0, -25),
 		Vector3(-48, 0, 25), Vector3(-30, 0, 25), Vector3(-12, 0, 25), Vector3(12, 0, 25), Vector3(30, 0, 25), Vector3(48, 0, 25),
 		Vector3(-56, 0, -5), Vector3(56, 0, 5), Vector3(56, 0, -18)
 	]
 	for i in range(slots.size()):
 		var path := BUILDING_PATHS[i % BUILDING_PATHS.size()]
-		_spawn_building(path, slots[i], 1.0, i == 1)
+		_spawn_building(path, slots[i], 1.0, i == 0)
 	# Trees, shrubs and roadside grass are instanced sparingly to cap draw calls.
 	for x in [-38.0, -22.0, -2.0, 18.0, 38.0]:
 		_spawn_prop(TREE_PROP, Vector3(x, 0.0, -35.0), 1.0)
