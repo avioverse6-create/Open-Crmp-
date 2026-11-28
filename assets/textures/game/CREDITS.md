@@ -8,3 +8,10 @@ The ground uses an original 128×128 seamless SVG tile authored for this project
 - No photogrammetry or large PBR texture maps are required for the ground
 
 Keep the tile subtle and low-contrast so it can repeat across large mobile terrain without distracting from roads and buildings.
+
+The wasteland shoulder patches use a second original 128×128 seamless SVG tile.
+
+- File: `dirt_tile.svg`
+- Style: dusty, weathered earth with small painted gravel marks
+- Format: vector SVG, tiled at a low repetition density for mobile rendering
+- Authored for this project; no external texture download is required
